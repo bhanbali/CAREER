@@ -1,0 +1,2901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Career Roadmap Challenge — PROTOTYPE | Animated Interactive Simulation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --deep-teal: #063b32;
+      --emerald: #0fa371;
+      --olive: #8ab035;
+      --lime: #7cc243;
+      --sage: #d7e8b3;
+      --gold: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 20% 15%, #0d5c4e 0%, #052c25 55%, #021814 100%);
+      color: #f8fafc;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* Ambient Living World Canvas & Celebration Canvas */
+    #ambientWorldCanvas, #fxParticleCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #ambientWorldCanvas {
+      z-index: 0;
+    }
+    #fxParticleCanvas {
+      z-index: 70;
+    }
+
+    /* Animated Light Beam Parallax Sweep */
+    @keyframes beamSweep {
+      0%, 100% { transform: translateX(-8%) rotate(-12deg) scaleY(1); opacity: 0.22; }
+      50% { transform: translateX(8%) rotate(-8deg) scaleY(1.08); opacity: 0.36; }
+    }
+    .light-beam {
+      position: fixed;
+      top: -20%;
+      left: 15%;
+      width: 45vw;
+      height: 140vh;
+      background: linear-gradient(90deg, transparent, rgba(124, 194, 67, 0.16), rgba(245, 158, 11, 0.08), transparent);
+      pointer-events: none;
+      z-index: 0;
+      animation: beamSweep 11s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.06); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(124, 194, 67, 0.45); border-radius: 999px; }
+
+    /* Frosted Emerald Glass Cards */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #0f2922;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow:
+        0 20px 45px -12px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .glass-dark-hud {
+      background: linear-gradient(145deg, rgba(8, 71, 61, 0.92), rgba(4, 38, 32, 0.95));
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(124, 194, 67, 0.35);
+      box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    /* 2.5D Isometric Stage Container */
+    .isometric-stage {
+      background:
+        radial-gradient(circle at 50% 45%, #ffffff 0%, #eef8ec 62%, #d8eed6 100%);
+      border: 4px solid #7cc243;
+      box-shadow:
+        0 28px 65px -12px rgba(0, 0, 0, 0.6),
+        inset 0 0 0 6px #08473d,
+        inset 0 6px 24px rgba(8, 71, 61, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated SVG Path Energy Streams */
+    @keyframes energyStream {
+      to { stroke-dashoffset: -48; }
+    }
+    .road-energy-stream {
+      animation: energyStream 1.4s linear infinite;
+    }
+
+    @keyframes roadGlowPulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.7; }
+    }
+    .road-aura {
+      animation: roadGlowPulse 2.6s ease-in-out infinite;
+    }
+
+    /* Sonar Ring & Floating Pin Animations */
+    @keyframes sonarRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    .sonar-wave {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: sonarRing 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    .sonar-wave-delay {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: sonarRing 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.9s infinite;
+    }
+
+    @keyframes floatPin {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-badge {
+      animation: floatPin 2.2s ease-in-out infinite;
+    }
+
+    /* Tile Hover & Locked Cursor States */
+    .tile-node {
+      cursor: pointer;
+      transition: filter 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tile-node:hover {
+      filter: brightness(1.07) drop-shadow(0 10px 16px rgba(8, 71, 61, 0.35));
+    }
+    .tile-node.is-locked {
+      cursor: not-allowed;
+    }
+    .tile-node.is-locked:hover {
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.45));
+    }
+
+    /* Student Explorer Character Idle & Parabolic Hop Physics */
+    @keyframes explorerIdle {
+      0%, 100% { transform: translateY(0px) scaleX(1) scaleY(1); }
+      50% { transform: translateY(-7px) scaleX(0.97) scaleY(1.03); }
+    }
+    .explorer-idle {
+      transform-origin: bottom center;
+      transform-box: fill-box;
+      animation: explorerIdle 1.4s ease-in-out infinite;
+    }
+
+    @keyframes hopArc {
+      0% { transform: translateY(0px) scaleX(1.16) scaleY(0.84); }
+      25% { transform: translateY(-38px) scaleX(0.9) scaleY(1.12); }
+      55% { transform: translateY(-48px) scaleX(0.95) scaleY(1.06); }
+      85% { transform: translateY(3px) scaleX(1.18) scaleY(0.82); }
+      100% { transform: translateY(0px) scaleX(1) scaleY(1); }
+    }
+    .explorer-hopping {
+      transform-origin: bottom center;
+      transform-box: fill-box;
+      animation: hopArc 0.42s cubic-bezier(0.28, 0.84, 0.42, 1);
+    }
+
+    @keyframes victoryJump {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      30% { transform: translateY(-42px) rotate(-8deg) scale(1.15); }
+      65% { transform: translateY(-28px) rotate(8deg) scale(1.12); }
+    }
+    .explorer-celebrate {
+      transform-origin: bottom center;
+      transform-box: fill-box;
+      animation: victoryJump 0.7s ease-in-out 2;
+    }
+
+    /* Animated 3D CSS Cube Dice (perspective: 800px; transform-style: preserve-3d) */
+    .dice-stage {
+      width: 84px;
+      height: 84px;
+      perspective: 800px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dice-cube-3d {
+      width: 76px;
+      height: 76px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.78s cubic-bezier(0.18, 1.15, 0.32, 1);
+    }
+
+    .dice-cube-3d.tumbling {
+      animation: cubeTumble3D 0.48s linear infinite;
+    }
+
+    @keyframes cubeTumble3D {
+      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1.08); }
+      33% { transform: rotateX(240deg) rotateY(140deg) rotateZ(110deg) scale(1.16); }
+      66% { transform: rotateX(480deg) rotateY(290deg) rotateZ(230deg) scale(1.12); }
+      100% { transform: rotateX(720deg) rotateY(360deg) rotateZ(360deg) scale(1.08); }
+    }
+
+    .cube-face {
+      position: absolute;
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 11px;
+      backface-visibility: hidden;
+      border: 2.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        inset 0 3px 8px rgba(255, 255, 255, 0.45),
+        inset 0 -5px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .cube-careful .cube-face {
+      background: linear-gradient(145deg, #10b981 0%, #065f46 100%);
+    }
+    .cube-fast .cube-face {
+      background: linear-gradient(145deg, #fbbf24 0%, #d97706 100%);
+    }
+
+    .pip-dot {
+      width: 12px;
+      height: 12px;
+      background: #ffffff;
+      border-radius: 50%;
+      align-self: center;
+      justify-self: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .f-1 { transform: rotateY(0deg) translateZ(38px); }
+    .f-2 { transform: rotateY(90deg) translateZ(38px); }
+    .f-3 { transform: rotateY(180deg) translateZ(38px); }
+    .f-4 { transform: rotateY(-90deg) translateZ(38px); }
+    .f-5 { transform: rotateX(90deg) translateZ(38px); }
+    .f-6 { transform: rotateX(-90deg) translateZ(38px); }
+
+    /* 3D Card Flip Modal */
+    .flip-perspective {
+      perspective: 1600px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 585px;
+      transition: transform 0.86s cubic-bezier(0.34, 1.38, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 32px 70px -14px rgba(0, 0, 0, 0.65);
+    }
+
+    .flip-card-front {
+      transform: rotateY(180deg);
+      overflow-y: auto;
+    }
+
+    /* Tactile Arcade Buttons with Shine Sweep */
+    .btn-3d-emerald {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #08473d 0%, #0fa371 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #03241e, 0 12px 24px rgba(15, 163, 113, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .btn-3d-emerald:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #03241e, 0 16px 28px rgba(15, 163, 113, 0.45);
+      filter: brightness(1.07);
+    }
+    .btn-3d-emerald:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #03241e;
+    }
+    .btn-3d-emerald:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: 0 3px 0 #03241e;
+    }
+
+    .btn-3d-amber {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #9a3412, 0 12px 24px rgba(245, 158, 11, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .btn-3d-amber:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #9a3412, 0 16px 28px rgba(245, 158, 11, 0.45);
+      filter: brightness(1.07);
+    }
+    .btn-3d-amber:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #9a3412;
+    }
+    .btn-3d-amber:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: 0 3px 0 #9a3412;
+    }
+
+    /* Shake & Urgent Pulse Animations */
+    @keyframes shakeLock {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    .shake-lock {
+      animation: shakeLock 0.38s ease-in-out;
+    }
+
+    @keyframes urgentGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+    .urgent-glow {
+      animation: urgentGlow 1.3s infinite;
+    }
+
+    @keyframes rankBounce {
+      0% { transform: scale(0.82); }
+      50% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+    .rank-bounce {
+      animation: rankBounce 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Print Styling for Freshman Action Roadmap */
+    @media print {
+      body * { visibility: hidden; }
+      #summaryModal, #summaryModal * { visibility: visible; }
+      #summaryModal { position: static; background: white !important; padding: 0 !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#7cc243] selection:text-[#042b25]">
+
+  <!-- Living Ambient Constellation & Bokeh World Canvas -->
+  <canvas id="ambientWorldCanvas"></canvas>
+  <div class="light-beam"></div>
+
+  <!-- Foreground Celebration Confetti & Ripple FX Canvas -->
+  <canvas id="fxParticleCanvas"></canvas>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-[#042b25]/85 backdrop-blur-lg border-b border-[#7cc243]/30 px-4 py-2.5 shadow-lg">
+    <div class="max-w-[1540px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0fa371] via-[#7cc243] to-amber-400 flex items-center justify-center text-[#042b25] shadow-lg shrink-0 ring-2 ring-white/40">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 17l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-display font-black text-base sm:text-xl tracking-tight text-white leading-none">
+              CAREER ROADMAP <span class="text-[#7cc243]">CHALLENGE</span>
+              <span class="text-amber-300">— PROTOTYPE</span>
+            </h1>
+            <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200">
+              Animated 2.5D • First 5 Steps
+            </span>
+          </div>
+          <p class="text-xs text-emerald-100/80 hidden md:block mt-0.5">
+            LAU Career Office Simulation: Land on Steps 1–5, unlock cards, prove real-life decisions, and evolve your Career Tier!
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Right Badges & Controls -->
+      <div class="flex items-center gap-2">
+        <div id="headerTierBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-[#7cc243]/50 text-white text-xs font-extrabold shadow-sm">
+          <span id="headerTierIcon">🌱</span>
+          <span id="headerTierName">Passive Freshman</span>
+        </div>
+
+        <button id="btnMissionBrief" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#d7e8b3] hover:bg-[#c8df9b] text-[#042b25] transition flex items-center gap-1.5 shadow-sm">
+          <span>🎯</span>
+          <span>Objectives</span>
+        </button>
+
+        <button id="btnSoundToggle" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition" title="Toggle Sound Effects">
+          <svg id="iconSoundOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg id="iconSoundOff" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="23" y1="9" x2="17" y2="15" stroke-linecap="round"/>
+            <line x1="17" y1="9" x2="23" y2="15" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button id="btnResetPrototype" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#0fa371] hover:bg-[#0c875d] text-white shadow-md transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Restart</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mission Objective Progress Strip -->
+  <section class="relative z-10 max-w-[1540px] mx-auto px-3 sm:px-5 pt-3">
+    <div class="glass-dark-hud rounded-2xl p-3.5 sm:px-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-[#042b25] flex items-center justify-center font-display font-black text-xl shrink-0 shadow-md">
+          🎯
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#d7e8b3]">Prototype Mission Objective</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-black/35 text-amber-300 border border-amber-400/30">First 5 Foundation Steps</span>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-white leading-snug mt-0.5">
+            Unlock <strong class="text-amber-300">4+ of 5 Foundation Cards</strong>, prove your real-life decisions, and reach <strong class="text-[#7cc243]">80%+ Career Readiness (Trailblazer Rank)</strong> within 16 Freshman Weeks!
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="px-3 py-1.5 rounded-xl bg-black/35 border border-white/15 text-xs font-bold flex items-center gap-1.5">
+          <span>🃏 Cards:</span>
+          <span id="objCardsVal" class="text-amber-300">0 / 4 min</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-black/35 border border-white/15 text-xs font-bold flex items-center gap-1.5">
+          <span>⚖️ Proven:</span>
+          <span id="objDecisionsVal" class="text-amber-300">0 / 4 min</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-black/35 border border-white/15 text-xs font-bold flex items-center gap-1.5">
+          <span>📈 Readiness:</span>
+          <span id="objReadinessVal" class="text-amber-300">20% / 80%</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Interactive Simulation Grid -->
+  <main class="relative z-10 max-w-[1540px] mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- LEFT/CENTER: Animated 2.5D Game Board + Advisor Whisper + 4-Pillar Gauges -->
+    <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+
+      <!-- Live Advisor Whisper Guidance Banner -->
+      <div class="glass-card rounded-2xl p-3 sm:px-4 border-l-4 border-l-[#0fa371] flex items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#08473d] to-[#0fa371] text-white flex items-center justify-center text-lg shrink-0 shadow">
+            🧭
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-black uppercase tracking-wider text-[#08473d]">Advisor Whisper • Live Strategy Guidance</span>
+              <span id="whisperUrgencyTag" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Action Recommended</span>
+            </div>
+            <p id="advisorWhisperText" class="text-xs sm:text-sm font-semibold text-slate-700 mt-0.5">
+              Start strong! Roll the Careful Explorer Die (1–3) to guarantee landing on an early foundation milestone.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.5D Isometric Interactive Game Stage -->
+      <div class="isometric-stage rounded-3xl p-3 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#08473d]/10 text-[#08473d]">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#0fa371]"></span> Unlocked &amp; Proven
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200/90 text-slate-700">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> Locked (Land to Open)
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Skipped (Rewindable)
+            </span>
+          </div>
+          <span class="text-[11px] font-black uppercase tracking-wider text-[#08473d]/80">
+            Interactive Campus Journey
+          </span>
+        </div>
+
+        <!-- Animated SVG World -->
+        <div class="w-full relative select-none">
+          <svg id="prototypeBoardSvg" viewBox="0 0 1000 540" class="w-full h-auto block rounded-2xl" role="img" aria-label="Career Roadmap Challenge Animated Prototype Board">
+            <defs>
+              <filter id="tileShadow3D" x="-20%" y="-20%" width="145%" height="150%">
+                <feDropShadow dx="0" dy="8" stdDeviation="5" flood-color="#042b25" flood-opacity="0.28"/>
+              </filter>
+              <filter id="tokenShadow3D" x="-35%" y="-35%" width="170%" height="175%">
+                <feDropShadow dx="0" dy="9" stdDeviation="5" flood-color="#000000" flood-opacity="0.45"/>
+              </filter>
+              <linearGradient id="roadStreamGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0fa371" stop-opacity="0.34"/>
+                <stop offset="50%" stop-color="#8ab035" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#7cc243" stop-opacity="0.44"/>
+              </linearGradient>
+              <radialGradient id="activeHaloGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <g id="boardDecorations"></g>
+            <g id="boardTrackUnderlay"></g>
+            <g id="boardFootprintsLayer"></g>
+            <g id="boardNodesLayer"></g>
+            <g id="boardTokensLayer"></g>
+          </svg>
+        </div>
+
+        <!-- Early-Start Advisor Rewind Bar -->
+        <div id="rewindLifelineBar" class="hidden mt-3 p-3.5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl animate-bounce">⏪</span>
+            <div>
+              <div class="font-display font-extrabold text-xs sm:text-sm text-amber-950">
+                Early-Start Advisor Rewind Available!
+              </div>
+              <p id="rewindLifelineText" class="text-xs text-amber-800">
+                You bypassed a locked milestone. Spend <strong>2 Freshman Weeks</strong> to hop back and land on it!
+              </p>
+            </div>
+          </div>
+          <button id="btnUseRewind" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-display font-extrabold text-xs shadow shrink-0 transition">
+            Rewind to Missed Step (-2 Wks)
+          </button>
+        </div>
+      </div>
+
+      <!-- 4-Pillar Career Competency Gauges -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="font-display font-extrabold text-base sm:text-lg text-[#08473d]">4-Pillar Career Competency Profile</h2>
+            <p class="text-xs text-slate-500">Proving each milestone charges a core career readiness pillar</p>
+          </div>
+          <span id="xpDisplayBadge" class="font-display font-black text-xs px-3 py-1.5 rounded-full bg-[#08473d] text-[#d7e8b3] shadow-sm">
+            ⚡ 0 Career XP
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-3 rounded-2xl bg-[#f4faf2] border border-[#08473d]/15">
+            <div class="flex items-center justify-between text-xs font-extrabold text-[#08473d] mb-1">
+              <span>🧭 Self-Discovery</span>
+              <span id="pillar1Val">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="pillar1Bar" class="h-full bg-[#0fa371] transition-all duration-500" style="width: 0%;"></div>
+            </div>
+            <div class="text-[10px] text-slate-500 mt-1.5 font-semibold">Steps 1 &amp; 2 • Advising &amp; Plan</div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-[#f4faf2] border border-[#08473d]/15">
+            <div class="flex items-center justify-between text-xs font-extrabold text-[#08473d] mb-1">
+              <span>🤝 Network &amp; Peers</span>
+              <span id="pillar2Val">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="pillar2Bar" class="h-full bg-[#8ab035] transition-all duration-500" style="width: 0%;"></div>
+            </div>
+            <div class="text-[10px] text-slate-500 mt-1.5 font-semibold">Step 3 • Peer Mentorship</div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-[#f4faf2] border border-[#08473d]/15">
+            <div class="flex items-center justify-between text-xs font-extrabold text-[#08473d] mb-1">
+              <span>🚀 Market Access</span>
+              <span id="pillar3Val">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="pillar3Bar" class="h-full bg-[#7cc243] transition-all duration-500" style="width: 0%;"></div>
+            </div>
+            <div class="text-[10px] text-slate-500 mt-1.5 font-semibold">Step 4 • JobTeaser Portal</div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-[#f4faf2] border border-[#08473d]/15">
+            <div class="flex items-center justify-between text-xs font-extrabold text-[#08473d] mb-1">
+              <span>🎓 Academic Core</span>
+              <span id="pillar4Val">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="pillar4Bar" class="h-full bg-amber-500 transition-all duration-500" style="width: 0%;"></div>
+            </div>
+            <div class="text-[10px] text-slate-500 mt-1.5 font-semibold">Step 5 • Academic Excellence</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Tier Rank HUD, 3D Tumbling Cube Dice & Locked Foundation Deck -->
+    <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+
+      <!-- Tier Rank, Streak Multiplier & Countdown HUD -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5">
+        <div id="tierCardBanner" class="p-3.5 rounded-2xl bg-gradient-to-r from-[#08473d] via-[#0b5e50] to-[#0fa371] text-white mb-3.5 flex items-center justify-between gap-2 shadow-md">
+          <div class="flex items-center gap-2.5">
+            <span id="tierRankEmoji" class="text-2xl">🌱</span>
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#d7e8b3]">Live Career Tier Rank</div>
+              <div id="tierRankTitle" class="font-display font-black text-base leading-tight">Passive Freshman</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div id="streakMultiplierBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-black/30 border border-amber-300/50 text-amber-300 font-display font-black text-xs">
+              🔥 1.0x XP
+            </div>
+            <div id="streakSubLabel" class="text-[10px] text-white/85 mt-0.5 font-semibold">0 First-Try Streak</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div id="weeksBox" class="p-3 rounded-2xl bg-[#f4faf2] border border-[#08473d]/15">
+            <div class="text-[11px] font-bold text-slate-500 uppercase">Semester Time Left</div>
+            <div class="flex items-baseline gap-1 mt-0.5">
+              <span id="weeksLeftDisplay" class="font-display font-black text-2xl text-[#08473d]">16</span>
+              <span class="text-xs font-bold text-slate-500">Weeks</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-2">
+              <div id="weeksProgressBar" class="h-full bg-[#0fa371] transition-all duration-500" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-[#f4faf2] border border-[#08473d]/15">
+            <div class="text-[11px] font-bold text-slate-500 uppercase">Career Readiness</div>
+            <div class="flex items-baseline gap-1 mt-0.5">
+              <span id="readinessDisplay" class="font-display font-black text-2xl text-[#0fa371]">20%</span>
+              <span class="text-[11px] font-bold text-slate-400">/ 80% Goal</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-2">
+              <div id="readinessProgressBar" class="h-full bg-amber-500 transition-all duration-500" style="width: 20%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-[#08473d]/5 border border-[#08473d]/15 flex items-center gap-3">
+          <div class="w-3 h-3 rounded-full bg-[#0fa371] animate-ping shrink-0"></div>
+          <p id="turnStatusText" class="text-xs font-semibold text-[#08473d]">
+            You are at START. Roll the 3D dice below to begin your Year 1 journey!
+          </p>
+        </div>
+      </div>
+
+      <!-- Animated 3D Cube Dice Panel -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-display font-extrabold text-base sm:text-lg text-[#08473d]">3D Tactical Dice Control</h2>
+            <p class="text-xs text-slate-500">Roll to tumble in 3D space &amp; hop across the roadmap</p>
+          </div>
+          <div id="lastRollBadge" class="hidden px-3 py-1 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 font-display font-black text-xs">
+            Rolled: 1
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 bg-gradient-to-br from-white to-[#eef7ec] p-3.5 rounded-2xl border border-[#08473d]/15">
+          <!-- True 3D CSS Cube Dice -->
+          <div class="dice-stage shrink-0">
+            <div id="diceCube3D" class="dice-cube-3d cube-careful">
+              <div class="cube-face f-1">
+                <span></span><span></span><span></span>
+                <span></span><span class="pip-dot"></span><span></span>
+                <span></span><span></span><span></span>
+              </div>
+              <div class="cube-face f-2">
+                <span class="pip-dot"></span><span></span><span></span>
+                <span></span><span></span><span></span>
+                <span></span><span></span><span class="pip-dot"></span>
+              </div>
+              <div class="cube-face f-3">
+                <span class="pip-dot"></span><span></span><span></span>
+                <span></span><span class="pip-dot"></span><span></span>
+                <span></span><span></span><span class="pip-dot"></span>
+              </div>
+              <div class="cube-face f-4">
+                <span class="pip-dot"></span><span></span><span class="pip-dot"></span>
+                <span></span><span></span><span></span>
+                <span class="pip-dot"></span><span></span><span class="pip-dot"></span>
+              </div>
+              <div class="cube-face f-5">
+                <span class="pip-dot"></span><span></span><span class="pip-dot"></span>
+                <span></span><span class="pip-dot"></span><span></span>
+                <span class="pip-dot"></span><span></span><span class="pip-dot"></span>
+              </div>
+              <div class="cube-face f-6">
+                <span class="pip-dot"></span><span></span><span class="pip-dot"></span>
+                <span class="pip-dot"></span><span></span><span class="pip-dot"></span>
+                <span class="pip-dot"></span><span></span><span class="pip-dot"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col gap-2.5">
+            <button id="btnRollCareful" class="btn-3d-emerald w-full py-2.5 px-3.5 rounded-xl text-left">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-extrabold text-sm leading-tight">Careful Explorer (1–3)</span>
+                <span class="text-xs font-black bg-white/20 px-2 py-0.5 rounded-lg">-2 Wks</span>
+              </div>
+              <div id="carefulOddsPreview" class="text-[10px] text-white/90 mt-1 font-medium">
+                100% chance to land on Steps 1, 2, or 3
+              </div>
+            </button>
+
+            <button id="btnRollDynamic" class="btn-3d-amber w-full py-2.5 px-3.5 rounded-xl text-left">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-extrabold text-sm leading-tight">Fast Track Die (1–6)</span>
+                <span class="text-xs font-black bg-white/20 px-2 py-0.5 rounded-lg">-1 Wk</span>
+              </div>
+              <div id="fastOddsPreview" class="text-[10px] text-white/95 mt-1 font-medium">
+                Saves time, but high risk of skipping early steps!
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Foundation Cards Deck (Strictly Locked Until Landed On) -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-2.5">
+          <div>
+            <h2 class="font-display font-extrabold text-base sm:text-lg text-[#08473d]">Foundation Cards (1–5)</h2>
+            <p class="text-xs text-slate-500">Strictly locked until you land on each tile</p>
+          </div>
+          <span id="portfolioCountBadge" class="font-display font-black text-xs px-3 py-1 rounded-full bg-[#08473d] text-white">
+            0 / 5 Unlocked
+          </span>
+        </div>
+
+        <div id="foundationCardsList" class="space-y-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Floating Notification Toast -->
+  <div id="lockToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+    <div id="lockToastInner" class="px-4 py-2.5 rounded-2xl bg-[#042b25] text-white border-2 border-amber-400 shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-bold">
+      <span id="lockToastIcon" class="text-base">🔒</span>
+      <span id="lockToastText">Locked! Roll the dice and land on Step #1 to unlock this card.</span>
+    </div>
+  </div>
+
+  <!-- MODAL 1: Prototype Intro & Mission Briefing Modal -->
+  <div id="introModal" class="fixed inset-0 z-50 bg-[#021814]/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white text-slate-900 rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border-4 border-[#7cc243] my-auto">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-black uppercase tracking-wider">
+          Animated Prototype • First 5 Steps
+        </span>
+        <span class="px-3 py-1 rounded-full bg-[#d7e8b3] text-[#08473d] text-xs font-extrabold uppercase tracking-wider">
+          LAU Career Office
+        </span>
+      </div>
+
+      <h2 class="font-display font-black text-2xl sm:text-3xl text-[#08473d] leading-tight mb-2">
+        Career Roadmap Challenge <span class="text-amber-600">— PROTOTYPE</span>
+      </h2>
+      <p class="text-sm text-slate-600 leading-relaxed mb-4">
+        Roll the <strong>3D dice</strong> to hop across the animated <strong>First 5 Steps</strong> of your LAU career journey. Every card stays <strong>locked</strong> until you land on it—then face a <strong>real-life campus dilemma</strong> and <strong>prove your decision</strong> to unlock the card and level up your Tier Rank!
+      </p>
+
+      <div class="p-4 rounded-2xl bg-[#f4faf2] border-2 border-[#08473d]/20 space-y-2.5 mb-5">
+        <div class="font-display font-extrabold text-xs uppercase tracking-wider text-[#08473d]">
+          Prototype Victory Objectives:
+        </div>
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700">
+          <span class="w-6 h-6 rounded-full bg-[#0fa371] text-white font-bold flex items-center justify-center shrink-0">1</span>
+          <span>Unlock at least <strong>4 of 5 Foundation Cards</strong> by landing on Steps 1–5.</span>
+        </div>
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700">
+          <span class="w-6 h-6 rounded-full bg-[#0fa371] text-white font-bold flex items-center justify-center shrink-0">2</span>
+          <span><strong>Prove your real-life decisions</strong> on the first try to build up to a <strong>2.0x XP Streak</strong>.</span>
+        </div>
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700">
+          <span class="w-6 h-6 rounded-full bg-[#0fa371] text-white font-bold flex items-center justify-center shrink-0">3</span>
+          <span>Reach <strong>80%+ Career Readiness (Trailblazer Rank)</strong> within <strong>16 Freshman Weeks</strong>!</span>
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-[#08473d] mb-1.5">Enter Student Name</label>
+        <input id="inputStudentName" type="text" value="LAU Freshman" maxlength="20"
+          class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#08473d] focus:outline-none font-semibold text-sm text-[#08473d]" />
+      </div>
+
+      <button id="btnStartPrototype" class="btn-3d-emerald w-full py-3.5 rounded-2xl font-display font-black text-base tracking-wide">
+        Launch Animated Prototype 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Campus Twist / Suspense Event Modal -->
+  <div id="twistModal" class="fixed inset-0 z-50 bg-[#021814]/85 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-amber-400 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mx-auto mb-3 shadow-inner animate-bounce">
+        ⚡
+      </div>
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-black uppercase tracking-wider mb-2">
+        Campus Alert • Unexpected Mid-Semester Twist!
+      </span>
+      <h3 id="twistTitle" class="font-display font-black text-xl sm:text-2xl text-[#08473d] mb-2">
+        48-Hour Internship Portal Surge!
+      </h3>
+      <p id="twistDesc" class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+        Recruiters just opened early-talent insight sessions on campus. How you react determines whether you gain momentum or lose semester time!
+      </p>
+
+      <div id="twistChoicesContainer" class="space-y-2.5 text-left"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: 3D Flip Career Card + Socratic Real-Life Decision Challenge Modal -->
+  <div id="cardChallengeModal" class="fixed inset-0 z-50 bg-[#021814]/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-xl my-auto">
+      <div class="flip-perspective w-full">
+        <div id="flipCardInner" class="flip-card-inner">
+
+          <!-- CARD BACK (Official LAU Map Pin & Constellation Network Artwork) -->
+          <div id="cardBackFace" class="flip-card-face flex flex-col items-center justify-between p-8 text-white" style="background-color: #08473d;">
+            <svg class="w-full h-36 opacity-90" viewBox="0 0 260 130">
+              <g stroke="rgba(255,255,255,0.5)" stroke-width="1.5">
+                <line x1="50" y1="30" x2="120" y2="20" />
+                <line x1="120" y1="20" x2="200" y2="40" />
+                <line x1="50" y1="30" x2="85" y2="85" />
+                <line x1="120" y1="20" x2="145" y2="75" />
+                <line x1="200" y1="40" x2="175" y2="95" />
+                <line x1="85" y1="85" x2="145" y2="75" />
+                <line x1="145" y1="75" x2="175" y2="95" />
+              </g>
+              <circle cx="50" cy="30" r="6" fill="#FFFFFF" />
+              <circle cx="120" cy="20" r="7" fill="#d7e8b3" />
+              <circle cx="200" cy="40" r="6" fill="#FDE047" />
+              <circle cx="85" cy="85" r="7" fill="#FFFFFF" />
+              <circle cx="145" cy="75" r="8" fill="#7cc243" />
+              <circle cx="175" cy="95" r="6" fill="#FDBA74" />
+            </svg>
+
+            <div class="relative flex flex-col items-center justify-center my-auto">
+              <svg class="w-32 h-36 drop-shadow-2xl" viewBox="0 0 100 120">
+                <path d="M50 5C25.1 5 5 25.1 5 50c0 31.5 45 65 45 65s45-33.5 45-65C95 25.1 74.9 5 50 5z" fill="#FFFFFF"/>
+                <ellipse cx="50" cy="115" rx="22" ry="4" fill="rgba(0,0,0,0.28)"/>
+              </svg>
+              <span id="cardBackNumber" class="absolute top-8 font-display font-black text-5xl text-[#08473d]">1</span>
+            </div>
+
+            <div class="text-center">
+              <span class="inline-block px-4 py-1.5 rounded-full bg-black/30 text-white text-xs font-extrabold tracking-widest uppercase animate-pulse">
+                Flipping Foundation Card...
+              </span>
+            </div>
+          </div>
+
+          <!-- CARD FRONT (Official Milestone + Real-Life Campus Dilemma) -->
+          <div id="cardFrontFace" class="flip-card-face flip-card-front bg-white text-slate-900 flex flex-col border-4 border-white">
+            <div id="cardFrontHeader" class="p-4 sm:p-5 text-white shrink-0" style="background-color: #0fa371;">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="relative w-10 h-11 flex items-center justify-center shrink-0">
+                    <svg class="w-10 h-11" viewBox="0 0 100 120">
+                      <path d="M50 5C25.1 5 5 25.1 5 50c0 31.5 45 65 45 65s45-33.5 45-65C95 25.1 74.9 5 50 5z" fill="#FFFFFF"/>
+                    </svg>
+                    <span id="cardFrontPinNum" class="absolute top-2 font-display font-black text-sm text-[#08473d]">1</span>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-black/20">
+                        Foundation Card #<span id="cardStepCounter">1</span>
+                      </span>
+                      <span id="cardPillarTag" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-white/20">
+                        🧭 Self-Discovery
+                      </span>
+                    </div>
+                    <h3 id="cardFrontTitle" class="font-display font-black text-lg sm:text-xl uppercase leading-tight mt-0.5">
+                      CAREER ADVISING SESSION
+                    </h3>
+                  </div>
+                </div>
+              </div>
+              <p id="cardFrontOfficialDesc" class="text-xs sm:text-sm opacity-95 font-medium leading-snug bg-black/15 p-2.5 rounded-xl">
+                Met with a Career Advisor to identify the major that best matches your interests, strengths, and goals.
+              </p>
+            </div>
+
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between bg-gradient-to-b from-white to-[#f6fbf5] space-y-3">
+              <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-300">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="text-[11px] font-black uppercase tracking-wider text-amber-800">
+                    🎭 Real-Life Campus Dilemma
+                  </span>
+                  <button id="btnPeerMentorHint" type="button"
+                    class="px-2.5 py-1 rounded-lg bg-amber-200/90 hover:bg-amber-300 text-amber-950 text-[10px] font-extrabold transition flex items-center gap-1">
+                    <span>💡 Ask Peer Mentor Hint (-0.5 Wk)</span>
+                  </button>
+                </div>
+                <p id="scenarioPromptText" class="text-xs sm:text-sm text-slate-800 font-semibold leading-relaxed"></p>
+                <div id="peerMentorHintBox" class="hidden mt-2 pt-2 border-t border-amber-300/70 text-xs text-amber-950 font-semibold"></div>
+              </div>
+
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-[#08473d] mb-1.5">
+                  1. Choose Your Real-Life Action:
+                </div>
+                <div id="scenarioActionsContainer" class="space-y-1.5"></div>
+              </div>
+
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-[#08473d] mb-1.5">
+                  2. Prove Your Decision (Select Strategic Rationale):
+                </div>
+                <div id="proofOptionsContainer" class="grid grid-cols-1 gap-1.5"></div>
+              </div>
+
+              <div id="decisionFeedbackBox" class="hidden p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed"></div>
+
+              <div class="pt-1 flex items-center justify-between gap-3">
+                <button id="btnProveAndClaim" class="btn-3d-emerald w-full py-3 px-5 rounded-2xl font-display font-black text-sm sm:text-base tracking-wide">
+                  Submit &amp; Prove My Decision ⚖️
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Prototype Completion & Personalized Freshman Action Roadmap -->
+  <div id="summaryModal" class="fixed inset-0 z-50 bg-[#021814]/85 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white text-slate-900 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-4 border-[#7cc243] my-auto">
+      <div class="text-center mb-4">
+        <span id="summaryStatusBadge" class="inline-block px-3.5 py-1 rounded-full bg-[#d7e8b3] text-[#08473d] text-xs font-black uppercase tracking-wider mb-2">
+          Prototype Evaluation Complete
+        </span>
+        <h2 id="summaryHeadline" class="font-display font-black text-2xl sm:text-3xl text-[#08473d]">
+          Personalized Freshman Action Roadmap
+        </h2>
+        <p id="summarySubheadline" class="text-xs sm:text-sm text-slate-600 mt-1">
+          Your customized LAU Career Office action plan based on your prototype decisions.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4 text-center">
+        <div class="p-3 rounded-2xl bg-[#f4faf2] border border-[#08473d]/20">
+          <div class="text-[10px] font-bold uppercase text-slate-500">Final Tier Rank</div>
+          <div id="sumRankVal" class="font-display font-black text-sm sm:text-base text-[#08473d] mt-1">Trailblazer</div>
+          <div id="sumXpSub" class="text-[10px] font-extrabold text-[#0fa371] mt-0.5">0 Career XP</div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-[#f4faf2] border border-[#08473d]/20">
+          <div class="text-[10px] font-bold uppercase text-slate-500">Cards Earned</div>
+          <div id="sumCardsVal" class="font-display font-black text-xl text-[#08473d] mt-0.5">4 / 5</div>
+          <div id="sumCardsCheck" class="text-[10px] font-extrabold text-[#0fa371] mt-0.5">Goal: 4+</div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-[#f4faf2] border border-[#08473d]/20">
+          <div class="text-[10px] font-bold uppercase text-slate-500">First-Try Proven</div>
+          <div id="sumProvenVal" class="font-display font-black text-xl text-[#08473d] mt-0.5">4 / 5</div>
+          <div id="sumProvenCheck" class="text-[10px] font-extrabold text-[#0fa371] mt-0.5">Verified ✓</div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-[#f4faf2] border border-[#08473d]/20">
+          <div class="text-[10px] font-bold uppercase text-slate-500">Readiness Score</div>
+          <div id="sumReadinessVal" class="font-display font-black text-xl text-[#0fa371] mt-0.5">88%</div>
+          <div id="sumReadinessCheck" class="text-[10px] font-extrabold text-[#0fa371] mt-0.5">Goal: 80%+</div>
+        </div>
+      </div>
+
+      <div id="whatIfDeltaBox" class="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 font-semibold mb-4"></div>
+
+      <div class="mb-5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#08473d]">
+            Your Personalized Freshman Action Checklist:
+          </span>
+          <span class="text-[11px] font-bold text-slate-500">
+            🟢 Mastered • 🟡 Retried • 🔴 Missed
+          </span>
+        </div>
+        <div id="summaryStepsBreakdown" class="space-y-2 max-h-[220px] overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 no-print">
+        <button id="btnCopyRoadmap" class="py-3 px-4 rounded-2xl bg-[#d7e8b3] hover:bg-[#c8df9b] text-[#08473d] font-display font-extrabold text-xs sm:text-sm transition">
+          📋 Copy Action Plan
+        </button>
+        <button id="btnPrintRoadmap" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#08473d] font-display font-extrabold text-xs sm:text-sm transition">
+          🖨️ Print Checklist
+        </button>
+        <button id="btnReplayPrototype" class="btn-3d-emerald py-3 px-4 rounded-2xl font-display font-black text-xs sm:text-sm">
+          🔄 Replay Prototype
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. OFFICIAL LAU FIRST 5 STEPS PROTOTYPE DATA
+     * ============================================================================
+     */
+    const PROTOTYPE_NODES = [
+      {
+        id: 0,
+        type: 'start',
+        title: 'START',
+        shortTitle: 'START',
+        color: '#8ab035',
+        textColor: '#042b25'
+      },
+      {
+        id: 1,
+        type: 'step',
+        title: 'Career Advising Session',
+        shortTitle: '1. Career Advising',
+        pillarKey: 'discovery',
+        pillarLabel: '🧭 Self-Discovery',
+        pillarGain: 50,
+        color: '#0fa371',
+        textColor: '#FFFFFF',
+        officialDesc: 'Met with a Career Advisor to identify the major that best matches your interests, strengths, and goals.',
+        mentorHint: 'Peer Mentor Tip: Advisors don’t pick your major for you—they help you match your personal strengths and self-assessment insights with real career paths.',
+        ruleOfThumb: 'Book a 20-minute LAU Career Advising session during your first semester to validate your major and electives.',
+        missedInsight: 'Skipping early Career Advising often leads students to choose majors based on peer pressure rather than personal strengths.',
+        scenario: 'Course registration closes tomorrow. Friends urge you to pick a trendy major you dislike, while you excel in analytical problem-solving and data. What do you do in your LAU Career Advising session?',
+        actions: [
+          {
+            id: 'a1',
+            text: 'Bring my self-assessment insights and ask the Career Advisor to compare majors aligned with my strengths and career paths.',
+            correct: true,
+            consequence: 'Great action! Verify why early self-discovery matters.'
+          },
+          {
+            id: 'a2',
+            text: 'Ask the advisor to just pick whichever major is easiest so I can worry about jobs in my senior year.',
+            correct: false,
+            consequence: 'Simulated Consequence: Leaving major selection to guesswork leads to low engagement in core courses and senior-year career panic.'
+          },
+          {
+            id: 'a3',
+            text: 'Cancel the appointment and copy my high-school friend’s exact class schedule.',
+            correct: false,
+            consequence: 'Simulated Consequence: Your friend thrives in their classes while you struggle with subjects misaligned with your natural strengths.'
+          }
+        ],
+        proofs: [
+          {
+            id: 'p1',
+            text: 'Proof: Aligning interests, strengths, and market goals early prevents costly major switches later.',
+            correct: true
+          },
+          {
+            id: 'p2',
+            text: 'Proof: Career advisors make decisions for students so they don’t have to research industries.',
+            correct: false
+          }
+        ],
+        socraticPrompt: 'Reflection Question: How does understanding your core strengths in Year 1 save you time before upper-level major courses begin?',
+        coachFeedback: 'Proactive advising connects your natural strengths with real-world career trajectories from Day 1.'
+      },
+      {
+        id: 2,
+        type: 'step',
+        title: 'Career Development Plan',
+        shortTitle: '2. Development Plan',
+        pillarKey: 'discovery',
+        pillarLabel: '🧭 Self-Discovery',
+        pillarGain: 50,
+        color: '#08473d',
+        textColor: '#FFFFFF',
+        officialDesc: 'Created a career development plan with your Career Advisor outlining career goals.',
+        mentorHint: 'Peer Mentor Tip: Employers love seeing progression. Break your 4-year goal into concrete semester-by-semester skill and workshop milestones.',
+        ruleOfThumb: 'Draft a 1-page Semester Career Plan listing 2 skills to build and 1 workshop to attend before finals.',
+        missedInsight: 'Without a written Career Development Plan, semesters pass quickly without measurable skill milestones.',
+        scenario: 'Your advisor invites you to draft a multi-year Career Development Plan in your first semester. Suddenly, a summer micro-internship asks for your 2-year skill roadmap. How do you respond?',
+        actions: [
+          {
+            id: 'a1',
+            text: 'Co-create a milestone roadmap with my advisor breaking down target skills, workshops, and internships by semester.',
+            correct: true,
+            consequence: 'Good action, now verify your strategic rationale!'
+          },
+          {
+            id: 'a2',
+            text: 'Tell the advisor I will write a plan only after I graduate and start applying for full-time roles.',
+            correct: false,
+            consequence: 'Simulated Consequence: By graduation day, recruiters ask what skills and projects you built during university—and your resume looks empty.'
+          },
+          {
+            id: 'a3',
+            text: 'Write a vague goal saying "Get a good job" without timelines or skill targets.',
+            correct: false,
+            consequence: 'Simulated Consequence: Without concrete deadlines, every semester slips by without attending a single skill workshop.'
+          }
+        ],
+        proofs: [
+          {
+            id: 'p1',
+            text: 'Proof: A structured roadmap turns long-term career ambition into actionable semester-by-semester habits.',
+            correct: true
+          },
+          {
+            id: 'p2',
+            text: 'Proof: A career plan locks you into one rigid job forever with zero flexibility.',
+            correct: false
+          }
+        ],
+        socraticPrompt: 'Reflection Question: Why do recruiters favor candidates who can show steady semester-by-semester skill growth?',
+        coachFeedback: 'Having a living roadmap proves to employers and advisors that you take ownership of your growth.'
+      },
+      {
+        id: 3,
+        type: 'step',
+        title: 'Peer Mentorship Program',
+        shortTitle: '3. Peer Mentorship',
+        pillarKey: 'network',
+        pillarLabel: '🤝 Network & Peers',
+        pillarGain: 100,
+        color: '#8ab035',
+        textColor: '#102e25',
+        officialDesc: 'Joined the Peer Mentorship Program as a mentee to receive guidance from senior students, build connections, and successfully transition into university life.',
+        mentorHint: 'Peer Mentor Tip: Senior mentors already survived your exact courses and clubs. Come prepared with 2–3 specific questions!',
+        ruleOfThumb: 'Connect with your assigned LAU Peer Mentor early and ask which student clubs or workshops helped them most.',
+        missedInsight: 'Navigating university alone makes it harder to discover hidden campus leadership and internship tips from experienced seniors.',
+        scenario: 'Mid-semester hits hard: you feel overwhelmed balancing coursework, clubs, and career prep. Your assigned senior Peer Mentor messages you to check in. How do you maximize this real-life opportunity?',
+        actions: [
+          {
+            id: 'a1',
+            text: 'Schedule a coffee chat with specific questions on time management, professors, and how they landed their first internship.',
+            correct: true,
+            consequence: 'Great initiative—now make sure your rationale reflects the true value of peer networking!'
+          },
+          {
+            id: 'a2',
+            text: 'Ignore the message because asking a senior student for advice makes me look unprepared.',
+            correct: false,
+            consequence: 'Simulated Consequence: You miss out on insider tips about club leadership elections and early internship deadlines.'
+          },
+          {
+            id: 'a3',
+            text: 'Ask my peer mentor to do my assignment for me so I can free up time.',
+            correct: false,
+            consequence: 'Simulated Consequence: Crossing academic integrity boundaries damages your reputation and destroys trust with your mentor.'
+          }
+        ],
+        proofs: [
+          {
+            id: 'p1',
+            text: 'Proof: Learning from senior peers accelerates campus transition and builds your first authentic professional network.',
+            correct: true
+          },
+          {
+            id: 'p2',
+            text: 'Proof: Peer mentorship is only for students who are failing all their classes.',
+            correct: false
+          }
+        ],
+        socraticPrompt: 'Reflection Question: How can a 15-minute conversation with a senior student save you months of trial and error on campus?',
+        coachFeedback: 'Senior mentors have already walked your path and help you avoid common freshman pitfalls.'
+      },
+      {
+        id: 4,
+        type: 'step',
+        title: 'JobTeaser Account Activation',
+        shortTitle: '4. JobTeaser Portal',
+        pillarKey: 'market',
+        pillarLabel: '🚀 Market Access',
+        pillarGain: 100,
+        color: '#7cc243',
+        textColor: '#102e25',
+        officialDesc: 'Activated your LAU International Career Portal (JobTeaser) account to access internships, job opportunities, career events, and employer resources.',
+        mentorHint: 'Peer Mentor Tip: Employer discovery events and micro-internships on JobTeaser often fill up within 48 hours—alerts only work if your profile is active!',
+        ruleOfThumb: 'Activate your LAU JobTeaser account today, set your Career Interests, and enable email alerts for internships & events.',
+        missedInsight: 'Students who delay activating JobTeaser miss exclusive employer info sessions and early-talent internship postings.',
+        scenario: 'A leading regional employer just posted an exclusive freshman/sophomore discovery workshop on LAU JobTeaser with seats closing tonight—requiring a completed profile & career alerts. What do you do right now?',
+        actions: [
+          {
+            id: 'a1',
+            text: 'Activate my LAU JobTeaser account immediately, complete my career preferences, turn on alerts, and RSVP.',
+            correct: true,
+            consequence: 'Strong action! Verify why early portal activation is a strategic advantage.'
+          },
+          {
+            id: 'a2',
+            text: 'Bookmark the link to activate JobTeaser two years from now when I need a graduation internship.',
+            correct: false,
+            consequence: 'Simulated Consequence: When a top firm posts an early-talent summer internship, your unverified profile misses the application cutoff.'
+          },
+          {
+            id: 'a3',
+            text: 'Rely solely on random social media posts instead of the official LAU career portal.',
+            correct: false,
+            consequence: 'Simulated Consequence: You miss LAU-exclusive employer recruitment sessions that are never advertised publicly.'
+          }
+        ],
+        proofs: [
+          {
+            id: 'p1',
+            text: 'Proof: Early JobTeaser activation unlocks curated employer events, internships, and direct recruiter visibility.',
+            correct: true
+          },
+          {
+            id: 'p2',
+            text: 'Proof: JobTeaser only lists full-time jobs for alumni with 5+ years of experience.',
+            correct: false
+          }
+        ],
+        socraticPrompt: 'Reflection Question: What information does an employer or Career Advisor need on your JobTeaser profile before an opportunity goes live?',
+        coachFeedback: 'Activated and ahead of the curve! JobTeaser is your direct bridge to LAU’s employer network.'
+      },
+      {
+        id: 5,
+        type: 'step',
+        title: 'Academic Excellence',
+        shortTitle: '5. Academic Excellence',
+        pillarKey: 'academic',
+        pillarLabel: '🎓 Academic Core',
+        pillarGain: 100,
+        color: '#d7e8b3',
+        textColor: '#102e25',
+        officialDesc: 'Maintained a strong GPA.',
+        mentorHint: 'Peer Mentor Tip: Many study abroad programs, honors societies, and competitive corporate internships require a strong Year 1 GPA baseline.',
+        ruleOfThumb: 'Protect your study schedule during exam weeks and use LAU tutoring early whenever a core course feels challenging.',
+        missedInsight: 'A strong GPA keeps doors open for honors societies, exchange programs, and competitive corporate internships.',
+        scenario: 'Two weeks before final exams, a tempting off-campus gig asks you to work 25 hours/week during finals, threatening your core major GPA. How do you prove balanced career readiness?',
+        actions: [
+          {
+            id: 'a1',
+            text: 'Prioritize exam preparation to protect my GPA while negotiating a lighter start date after finals.',
+            correct: true,
+            consequence: 'Smart prioritization! Now select the proof rationale that explains why GPA protects future opportunities.'
+          },
+          {
+            id: 'a2',
+            text: 'Skip studying for finals completely because GPA never matters for scholarships, honors, or internships.',
+            correct: false,
+            consequence: 'Simulated Consequence: Your GPA drops below the threshold required for Study Abroad and competitive corporate internships.'
+          },
+          {
+            id: 'a3',
+            text: 'Panic and drop both the gig and my study schedule without communicating with anyone.',
+            correct: false,
+            consequence: 'Simulated Consequence: Poor communication burns a bridge with the employer while still hurting your exam readiness.'
+          }
+        ],
+        proofs: [
+          {
+            id: 'p1',
+            text: 'Proof: Academic Excellence builds core analytical discipline and keeps competitive internships & honors accessible.',
+            correct: true
+          },
+          {
+            id: 'p2',
+            text: 'Proof: Neglecting coursework in Year 1 has zero impact on future academic or career opportunities.',
+            correct: false
+          }
+        ],
+        socraticPrompt: 'Reflection Question: How does maintaining a strong GPA in Year 1 unlock non-classroom opportunities like Study Abroad and competitive internships?',
+        coachFeedback: 'Protecting your academic foundation ensures every future opportunity remains within reach.'
+      },
+      {
+        id: 6,
+        type: 'finish',
+        title: 'PROTOTYPE FINISH',
+        shortTitle: 'FINISH',
+        color: '#7cc243',
+        textColor: '#042b25'
+      }
+    ];
+
+    const PROTOTYPE_COORDS = [
+      { x: 105, y: 435 }, // 0: START
+      { x: 245, y: 390 }, // 1: Career Advising Session
+      { x: 385, y: 290 }, // 2: Career Development Plan
+      { x: 530, y: 345 }, // 3: Peer Mentorship Program
+      { x: 675, y: 245 }, // 4: JobTeaser Account Activation
+      { x: 785, y: 135 }, // 5: Academic Excellence
+      { x: 905, y: 125 }  // 6: PROTOTYPE FINISH
+    ];
+
+    const CAMPUS_TWISTS = [
+      {
+        title: '48-Hour Career Fair Prep Surge!',
+        desc: 'An employer networking mixer was just announced for this week. Do you invest 1 week of prep time now to boost your Readiness Score & Career XP?',
+        options: [
+          {
+            label: 'Attend Career Office Prep Clinic (+12% Readiness, +150 XP, -1 Week)',
+            readinessDelta: 12,
+            xpDelta: 150,
+            weeksDelta: -1,
+            feedback: 'Smart move! Preparing early boosted your Career Readiness by +12% and earned +150 XP.'
+          },
+          {
+            label: 'Skip it to conserve semester time (0% Readiness, 0 Weeks)',
+            readinessDelta: 0,
+            xpDelta: 0,
+            weeksDelta: 0,
+            feedback: 'You conserved your week, though you missed an early networking boost.'
+          }
+        ]
+      },
+      {
+        title: 'Midterm Study Crunch Alert!',
+        desc: 'Three major quizzes landed in the same week. How do you manage your semester schedule?',
+        options: [
+          {
+            label: 'Use Campus Tutoring & Study Planner (+10% Readiness, +120 XP, -1 Week)',
+            readinessDelta: 10,
+            xpDelta: 120,
+            weeksDelta: -1,
+            feedback: 'Proactive time management kept your GPA safe and boosted Readiness +10%!'
+          },
+          {
+            label: 'Procrastinate until the night before (-8% Readiness, -1 Week)',
+            readinessDelta: -8,
+            xpDelta: 0,
+            weeksDelta: -1,
+            feedback: 'Last-minute cramming cost you -8% Readiness momentum!'
+          }
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. AMBIENT CONSTELLATION/BOKEH WORLD CANVAS & CELEBRATION FX ENGINE
+     * ============================================================================
+     */
+    function initAmbientWorldCanvas() {
+      const canvas = document.getElementById('ambientWorldCanvas');
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const nodes = Array.from({ length: 34 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 3 + 1.8,
+        color: Math.random() > 0.3 ? 'rgba(124, 194, 67, 0.55)' : 'rgba(245, 158, 11, 0.5)'
+      }));
+
+      const leaves = Array.from({ length: 14 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: Math.random() * 0.4 + 0.15,
+        vy: Math.random() * 0.3 + 0.1,
+        angle: Math.random() * Math.PI * 2,
+        vAngle: (Math.random() - 0.5) * 0.02,
+        size: Math.random() * 6 + 4
+      }));
+
+      function animateAmbient() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Update & draw LAU constellation network lines
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x += a.vx;
+          a.y += a.vy;
+          if (a.x < 0 || a.x > width) a.vx *= -1;
+          if (a.y < 0 || a.y > height) a.vy *= -1;
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < 145) {
+              ctx.strokeStyle = `rgba(215, 232, 179, ${(1 - dist / 145) * 0.18})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+
+          ctx.fillStyle = a.color;
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Drifting stylized campus leaves
+        leaves.forEach(lf => {
+          lf.x += lf.vx;
+          lf.y += lf.vy;
+          lf.angle += lf.vAngle;
+          if (lf.x > width + 20) lf.x = -20;
+          if (lf.y > height + 20) lf.y = -20;
+
+          ctx.save();
+          ctx.translate(lf.x, lf.y);
+          ctx.rotate(lf.angle);
+          ctx.fillStyle = 'rgba(124, 194, 67, 0.18)';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, lf.size, lf.size * 0.45, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        requestAnimationFrame(animateAmbient);
+      }
+
+      animateAmbient();
+    }
+
+    // Foreground Particle Burst, Confetti & Warning Ripples
+    const fxParticles = [];
+    const fxRipples = [];
+    let fxLoopRunning = false;
+
+    function triggerFXBurst({ type = 'confetti', count = 60, xRatio = 0.5, yRatio = 0.45 }) {
+      const canvas = document.getElementById('fxParticleCanvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const originX = canvas.width * xRatio;
+      const originY = canvas.height * yRatio;
+
+      if (type === 'warning') {
+        fxRipples.push({ x: originX, y: originY, r: 12, maxR: 150, alpha: 0.9, color: '#f59e0b' });
+        fxRipples.push({ x: originX, y: originY, r: 4, maxR: 105, alpha: 0.8, color: '#ef4444' });
+      } else {
+        const palette = ['#0fa371', '#7cc243', '#f59e0b', '#d7e8b3', '#ffffff'];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 11 + 3;
+          fxParticles.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 4,
+            size: Math.random() * 8 + 4,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 14,
+            life: 1.0,
+            isStar: i % 4 === 0
+          });
+        }
+      }
+
+      if (!fxLoopRunning) {
+        fxLoopRunning = true;
+        runFXLoop();
+      }
+    }
+
+    function runFXLoop() {
+      const canvas = document.getElementById('fxParticleCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const p = fxParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.36;
+        p.rot += p.vrot;
+        p.life -= 0.015;
+
+        if (p.life <= 0) {
+          fxParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        if (p.isStar) {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        }
+        ctx.restore();
+      }
+
+      for (let i = fxRipples.length - 1; i >= 0; i--) {
+        const rp = fxRipples[i];
+        rp.r += 4.5;
+        rp.alpha -= 0.025;
+        if (rp.alpha <= 0) {
+          fxRipples.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, rp.alpha);
+        ctx.strokeStyle = rp.color;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (fxParticles.length > 0 || fxRipples.length > 0) {
+        requestAnimationFrame(runFXLoop);
+      } else {
+        fxLoopRunning = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. SYNTHESIZED WEB AUDIO API SOUND EFFECTS
+     * ============================================================================
+     */
+    class SoundFX {
+      constructor() {
+        this.muted = false;
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      tone(freq, type = 'sine', dur = 0.14, gainVal = 0.12, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, this.ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(gainVal, this.ctx.currentTime + delay + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + dur + 0.02);
+      }
+      roll() {
+        for (let i = 0; i < 7; i++) {
+          this.tone(220 + Math.random() * 280, 'triangle', 0.06, 0.09, i * 0.06);
+        }
+      }
+      hop(i) {
+        this.tone(320 + i * 50, 'sine', 0.14, 0.13, 0);
+        this.tone(480 + i * 50, 'triangle', 0.1, 0.08, 0.07);
+      }
+      flip() {
+        this.tone(380, 'sine', 0.16, 0.12, 0);
+        this.tone(680, 'triangle', 0.24, 0.13, 0.08);
+      }
+      success() {
+        this.tone(523.25, 'sine', 0.15, 0.15, 0);
+        this.tone(659.25, 'sine', 0.15, 0.15, 0.08);
+        this.tone(783.99, 'triangle', 0.3, 0.17, 0.16);
+      }
+      rankUp() {
+        [440, 554.37, 659.25, 880].forEach((f, i) => this.tone(f, 'triangle', 0.22, 0.16, i * 0.08));
+      }
+      lockBuzz() {
+        this.tone(190, 'sawtooth', 0.16, 0.11, 0);
+        this.tone(155, 'sawtooth', 0.22, 0.11, 0.11);
+      }
+      suspense() {
+        this.tone(330, 'triangle', 0.16, 0.12, 0);
+        this.tone(294, 'triangle', 0.26, 0.12, 0.14);
+      }
+      victory() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => this.tone(n, 'triangle', 0.26, 0.17, idx * 0.11));
+      }
+    }
+    const sfx = new SoundFX();
+
+    /**
+     * ============================================================================
+     * 4. GAME STATE
+     * ============================================================================
+     */
+    const state = {
+      studentName: 'LAU Freshman',
+      position: 0,
+      weeksLeft: 16,
+      readiness: 20,
+      careerXP: 0,
+      streak: 0,
+      currentRankKey: 'freshman',
+      pillars: { discovery: 0, network: 0, market: 0, academic: 0 },
+      collectedCards: [],
+      provenDecisions: [],
+      skippedSteps: [],
+      footprintTrail: [],
+      stepResults: {},
+      isAnimating: false,
+      isHopping: false,
+      isCelebrating: false,
+      activeNodeId: null,
+      selectedActionId: null,
+      selectedProofId: null,
+      currentCardAttempts: 0,
+      hintUsedOnCurrentCard: false,
+      decisionCompleted: false,
+      twistShown: false
+    };
+
+    function getTierRank(readiness) {
+      if (readiness >= 80) return { key: 'trailblazer', name: 'Early-Start Trailblazer', icon: '🏆' };
+      if (readiness >= 56) return { key: 'builder', name: 'Strategic Builder', icon: '🚀' };
+      if (readiness >= 32) return { key: 'explorer', name: 'Campus Explorer', icon: '🧭' };
+      return { key: 'freshman', name: 'Passive Freshman', icon: '🌱' };
+    }
+
+    function getMultiplier() {
+      if (state.streak >= 3) return 2.0;
+      if (state.streak === 2) return 1.5;
+      if (state.streak === 1) return 1.25;
+      return 1.0;
+    }
+
+    /**
+     * ============================================================================
+     * 5. ANIMATED 2.5D BOARD & PARABOLIC HOPPING STUDENT EXPLORER RENDERING
+     * ============================================================================
+     */
+    function renderBoard() {
+      const decorLayer = document.getElementById('boardDecorations');
+      const underlayLayer = document.getElementById('boardTrackUnderlay');
+      const footprintsLayer = document.getElementById('boardFootprintsLayer');
+      const nodesLayer = document.getElementById('boardNodesLayer');
+
+      decorLayer.innerHTML = '';
+      underlayLayer.innerHTML = '';
+      footprintsLayer.innerHTML = '';
+      nodesLayer.innerHTML = '';
+
+      // Decorative Isometric Campus Landmarks & Glowing Orbs
+      const decorOrbs = [
+        { x: 95, y: 115, r: 8, c: '#7cc243' },
+        { x: 310, y: 105, r: 6, c: '#f59e0b' },
+        { x: 525, y: 145, r: 8, c: '#0fa371' },
+        { x: 235, y: 235, r: 5, c: '#8ab035' },
+        { x: 600, y: 455, r: 8, c: '#7cc243' },
+        { x: 865, y: 395, r: 7, c: '#f59e0b' }
+      ];
+      decorOrbs.forEach(d => {
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', d.x);
+        c.setAttribute('cy', d.y);
+        c.setAttribute('r', d.r);
+        c.setAttribute('fill', d.c);
+        c.setAttribute('opacity', '0.45');
+        decorLayer.appendChild(c);
+      });
+
+      // Winding S-Curve Path
+      let pathD = `M ${PROTOTYPE_COORDS[0].x} ${PROTOTYPE_COORDS[0].y}`;
+      for (let i = 1; i < PROTOTYPE_COORDS.length; i++) {
+        const prev = PROTOTYPE_COORDS[i - 1];
+        const curr = PROTOTYPE_COORDS[i];
+        const cx = (prev.x + curr.x) / 2;
+        const cy = (prev.y + curr.y) / 2;
+        pathD += ` Q ${prev.x} ${prev.y}, ${cx} ${cy}`;
+      }
+      const last = PROTOTYPE_COORDS[PROTOTYPE_COORDS.length - 1];
+      pathD += ` T ${last.x} ${last.y}`;
+
+      // 3D Extruded Road Base Shadow
+      const roadShadow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      roadShadow.setAttribute('d', pathD);
+      roadShadow.setAttribute('fill', 'none');
+      roadShadow.setAttribute('stroke', '#042b25');
+      roadShadow.setAttribute('stroke-width', '82');
+      roadShadow.setAttribute('stroke-linecap', 'round');
+      roadShadow.setAttribute('transform', 'translate(0, 8)');
+      roadShadow.setAttribute('opacity', '0.16');
+      underlayLayer.appendChild(roadShadow);
+
+      // Glowing Road Aura
+      const roadAura = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      roadAura.setAttribute('d', pathD);
+      roadAura.setAttribute('fill', 'none');
+      roadAura.setAttribute('stroke', 'url(#roadStreamGrad)');
+      roadAura.setAttribute('stroke-width', '68');
+      roadAura.setAttribute('stroke-linecap', 'round');
+      roadAura.setAttribute('class', 'road-aura');
+      underlayLayer.appendChild(roadAura);
+
+      // Animated Flowing Energy Stream
+      const roadEnergy = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      roadEnergy.setAttribute('d', pathD);
+      roadEnergy.setAttribute('fill', 'none');
+      roadEnergy.setAttribute('stroke', '#0fa371');
+      roadEnergy.setAttribute('stroke-width', '4');
+      roadEnergy.setAttribute('stroke-dasharray', '12 12');
+      roadEnergy.setAttribute('class', 'road-energy-stream');
+      roadEnergy.setAttribute('opacity', '0.65');
+      underlayLayer.appendChild(roadEnergy);
+
+      // Glowing Footprint Sparkles Left Behind by Student
+      state.footprintTrail.forEach((stepIdx, i) => {
+        const fp = PROTOTYPE_COORDS[stepIdx];
+        if (!fp) return;
+        const spark = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        spark.setAttribute('cx', fp.x);
+        spark.setAttribute('cy', fp.y + 16);
+        spark.setAttribute('r', '7');
+        spark.setAttribute('fill', '#f59e0b');
+        spark.setAttribute('opacity', String(Math.max(0.25, (i + 1) / (state.footprintTrail.length + 1))));
+        footprintsLayer.appendChild(spark);
+      });
+
+      // Render Each of the 7 Prototype Tiles with 2.5D Extrusion & Sonar Pulses
+      PROTOTYPE_NODES.forEach((node, idx) => {
+        const pt = PROTOTYPE_COORDS[idx];
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        const isUnlocked = node.type !== 'step' || state.collectedCards.includes(node.id);
+        const isCurrent = state.position === idx;
+
+        g.setAttribute('class', isUnlocked ? 'tile-node' : 'tile-node is-locked');
+        g.setAttribute('transform', `translate(${pt.x}, ${pt.y})`);
+        g.addEventListener('click', () => handleTileInspect(node));
+
+        // Active Tile Sonar Pulse Rings & Golden Aura Halo
+        if (isCurrent) {
+          const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          halo.setAttribute('r', '66');
+          halo.setAttribute('fill', 'url(#activeHaloGrad)');
+          g.appendChild(halo);
+
+          const sonar1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          sonar1.setAttribute('r', '40');
+          sonar1.setAttribute('fill', 'none');
+          sonar1.setAttribute('stroke', '#f59e0b');
+          sonar1.setAttribute('stroke-width', '3');
+          sonar1.setAttribute('class', 'sonar-wave');
+          g.appendChild(sonar1);
+
+          const sonar2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          sonar2.setAttribute('r', '40');
+          sonar2.setAttribute('fill', 'none');
+          sonar2.setAttribute('stroke', '#0fa371');
+          sonar2.setAttribute('stroke-width', '2.5');
+          sonar2.setAttribute('class', 'sonar-wave-delay');
+          g.appendChild(sonar2);
+        }
+
+        if (node.type === 'start' || node.type === 'finish') {
+          // 2.5D Extruded Pill Pedestal
+          const base = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          base.setAttribute('x', '-58');
+          base.setAttribute('y', '-23');
+          base.setAttribute('width', '116');
+          base.setAttribute('height', '60');
+          base.setAttribute('rx', '30');
+          base.setAttribute('fill', '#042b25');
+          g.appendChild(base);
+
+          const top = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          top.setAttribute('x', '-58');
+          top.setAttribute('y', '-31');
+          top.setAttribute('width', '116');
+          top.setAttribute('height', '60');
+          top.setAttribute('rx', '30');
+          top.setAttribute('fill', node.color);
+          top.setAttribute('stroke', '#08473d');
+          top.setAttribute('stroke-width', '4');
+          g.appendChild(top);
+
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('dy', node.type === 'finish' ? '-2' : '5');
+          txt.setAttribute('font-family', 'Outfit, sans-serif');
+          txt.setAttribute('font-weight', '900');
+          txt.setAttribute('font-size', node.type === 'finish' ? '12' : '16');
+          txt.setAttribute('fill', '#042b25');
+          txt.textContent = node.type === 'finish' ? 'PROTOTYPE' : 'START';
+          g.appendChild(txt);
+
+          if (node.type === 'finish') {
+            const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            sub.setAttribute('text-anchor', 'middle');
+            sub.setAttribute('dy', '14');
+            sub.setAttribute('font-family', 'Outfit, sans-serif');
+            sub.setAttribute('font-weight', '900');
+            sub.setAttribute('font-size', '14');
+            sub.setAttribute('fill', '#042b25');
+            sub.textContent = 'FINISH';
+            g.appendChild(sub);
+          }
+        } else {
+          const isCollected = state.collectedCards.includes(node.id);
+          const isSkipped = state.skippedSteps.includes(node.id);
+
+          // 2.5D Extruded Cylinder Pedestal Base
+          const pedestal = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          pedestal.setAttribute('cy', '7');
+          pedestal.setAttribute('r', '37');
+          pedestal.setAttribute('fill', isCollected ? '#042b25' : '#64748b');
+          g.appendChild(pedestal);
+
+          // Top Interactive Disc (Muted & Padlocked Until Landed On)
+          const disc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          disc.setAttribute('r', '37');
+          disc.setAttribute('fill', isCollected ? node.color : '#cbd5e1');
+          disc.setAttribute('stroke', isCollected ? '#f59e0b' : isSkipped ? '#ef4444' : '#94a3b8');
+          disc.setAttribute('stroke-width', isCollected || isSkipped ? '4.5' : '3.5');
+          g.appendChild(disc);
+
+          // Step Number
+          const numTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          numTxt.setAttribute('text-anchor', 'middle');
+          numTxt.setAttribute('dy', '7');
+          numTxt.setAttribute('font-family', 'Outfit, sans-serif');
+          numTxt.setAttribute('font-weight', '900');
+          numTxt.setAttribute('font-size', '22');
+          numTxt.setAttribute('fill', isCollected ? node.textColor : '#475569');
+          numTxt.textContent = node.id;
+          g.appendChild(numTxt);
+
+          // Label Pill Below Tile (Redacted while locked)
+          const labelBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          labelBg.setAttribute('x', '-72');
+          labelBg.setAttribute('y', '47');
+          labelBg.setAttribute('width', '144');
+          labelBg.setAttribute('height', '23');
+          labelBg.setAttribute('rx', '11.5');
+          labelBg.setAttribute('fill', isCollected ? '#FFFFFF' : '#f1f5f9');
+          labelBg.setAttribute('stroke', isCollected ? '#08473d' : '#94a3b8');
+          labelBg.setAttribute('stroke-width', '1.6');
+          g.appendChild(labelBg);
+
+          const titleTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          titleTxt.setAttribute('text-anchor', 'middle');
+          titleTxt.setAttribute('y', '62');
+          titleTxt.setAttribute('font-family', 'Inter, sans-serif');
+          titleTxt.setAttribute('font-weight', '800');
+          titleTxt.setAttribute('font-size', '10');
+          titleTxt.setAttribute('fill', isCollected ? '#08473d' : '#64748b');
+          titleTxt.textContent = isCollected ? node.shortTitle : `🔒 LOCKED STEP #${node.id}`;
+          g.appendChild(titleTxt);
+
+          // Floating Status Badge (Top-Right of Tile)
+          const badgeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          if (isCollected) badgeGroup.setAttribute('class', 'float-badge');
+
+          const badge = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          badge.setAttribute('cx', '27');
+          badge.setAttribute('cy', '-27');
+          badge.setAttribute('r', '13');
+          badge.setAttribute('fill', isCollected ? '#f59e0b' : isSkipped ? '#ef4444' : '#475569');
+          badge.setAttribute('stroke', '#FFFFFF');
+          badge.setAttribute('stroke-width', '2.2');
+          badgeGroup.appendChild(badge);
+
+          const bTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          bTxt.setAttribute('x', '27');
+          bTxt.setAttribute('y', '-23');
+          bTxt.setAttribute('text-anchor', 'middle');
+          bTxt.setAttribute('font-family', 'Outfit, sans-serif');
+          bTxt.setAttribute('font-weight', '900');
+          bTxt.setAttribute('font-size', isCollected || isSkipped ? '12' : '10');
+          bTxt.setAttribute('fill', '#FFFFFF');
+          bTxt.textContent = isCollected ? '✓' : isSkipped ? '!' : '🔒';
+          badgeGroup.appendChild(bTxt);
+
+          g.appendChild(badgeGroup);
+        }
+
+        nodesLayer.appendChild(g);
+      });
+
+      renderPlayerToken();
+    }
+
+    function renderPlayerToken() {
+      const tokensLayer = document.getElementById('boardTokensLayer');
+      tokensLayer.innerHTML = '';
+
+      const pt = PROTOTYPE_COORDS[state.position] || PROTOTYPE_COORDS[0];
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('transform', `translate(${pt.x}, ${pt.y - 16})`);
+      g.style.transition = 'transform 0.34s cubic-bezier(0.28, 0.84, 0.42, 1)';
+
+      // Ground Contact Shadow
+      const groundShadow = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+      groundShadow.setAttribute('cx', '0');
+      groundShadow.setAttribute('cy', '24');
+      groundShadow.setAttribute('rx', '16');
+      groundShadow.setAttribute('ry', '5');
+      groundShadow.setAttribute('fill', 'rgba(4, 43, 37, 0.35)');
+      g.appendChild(groundShadow);
+
+      // Animated Student Explorer Character (Graduation Cap + Backpack + Squash/Stretch Hop)
+      const animChar = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      const animClass = state.isCelebrating
+        ? 'explorer-celebrate'
+        : state.isHopping
+          ? 'explorer-hopping'
+          : 'explorer-idle';
+      animChar.setAttribute('class', animClass);
+
+      // Student Backpack
+      const backpack = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      backpack.setAttribute('x', '-17');
+      backpack.setAttribute('y', '-8');
+      backpack.setAttribute('width', '10');
+      backpack.setAttribute('height', '18');
+      backpack.setAttribute('rx', '5');
+      backpack.setAttribute('fill', '#f59e0b');
+      backpack.setAttribute('stroke', '#042b25');
+      backpack.setAttribute('stroke-width', '2');
+      animChar.appendChild(backpack);
+
+      // Explorer Body
+      const body = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      body.setAttribute('d', 'M -13 18 C -13 2 13 2 13 18 Z');
+      body.setAttribute('fill', '#0fa371');
+      body.setAttribute('stroke', '#042b25');
+      body.setAttribute('stroke-width', '2.4');
+      animChar.appendChild(body);
+
+      // Student Head
+      const head = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      head.setAttribute('cx', '0');
+      head.setAttribute('cy', '-10');
+      head.setAttribute('r', '13');
+      head.setAttribute('fill', '#fde68a');
+      head.setAttribute('stroke', '#042b25');
+      head.setAttribute('stroke-width', '2.4');
+      animChar.appendChild(head);
+
+      // Friendly Eyes
+      const eyeL = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      eyeL.setAttribute('cx', '-4');
+      eyeL.setAttribute('cy', '-10');
+      eyeL.setAttribute('r', '1.8');
+      eyeL.setAttribute('fill', '#042b25');
+      animChar.appendChild(eyeL);
+
+      const eyeR = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      eyeR.setAttribute('cx', '4');
+      eyeR.setAttribute('cy', '-10');
+      eyeR.setAttribute('r', '1.8');
+      eyeR.setAttribute('fill', '#042b25');
+      animChar.appendChild(eyeR);
+
+      // Graduation Mortarboard Cap
+      const capTop = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      capTop.setAttribute('points', '0,-31 19,-23 0,-16 -19,-23');
+      capTop.setAttribute('fill', '#042b25');
+      capTop.setAttribute('stroke', '#ffffff');
+      capTop.setAttribute('stroke-width', '1.4');
+      animChar.appendChild(capTop);
+
+      const tassel = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      tassel.setAttribute('x1', '14');
+      tassel.setAttribute('y1', '-22');
+      tassel.setAttribute('x2', '16');
+      tassel.setAttribute('y2', '-12');
+      tassel.setAttribute('stroke', '#f59e0b');
+      tassel.setAttribute('stroke-width', '2.2');
+      animChar.appendChild(tassel);
+
+      g.appendChild(animChar);
+      tokensLayer.appendChild(g);
+    }
+
+    /**
+     * ============================================================================
+     * 6. HUD, GUIDANCE & STRICT LOCKED-CARD DECK RENDERING
+     * ============================================================================
+     */
+    function updateAdvisorWhisper() {
+      const whisperEl = document.getElementById('advisorWhisperText');
+      const urgencyTag = document.getElementById('whisperUrgencyTag');
+      urgencyTag.classList.add('hidden');
+
+      if (state.position === 0) {
+        whisperEl.textContent = 'Start strong! Roll the Careful Explorer Die (1–3) on your opening move to guarantee landing on an early foundation milestone.';
+      } else if (state.skippedSteps.length > 0 && state.weeksLeft >= 2 && state.position < 6) {
+        urgencyTag.classList.remove('hidden');
+        whisperEl.innerHTML = `You bypassed <strong>Step #${state.skippedSteps[0]}</strong>! Click <strong>Rewind (-2 Wks)</strong> below the board before finishing so you don't leave a core competency locked.`;
+      } else if (state.weeksLeft <= 5 && state.position < 6) {
+        urgencyTag.classList.remove('hidden');
+        whisperEl.textContent = `Crunch time! Only ${state.weeksLeft} Freshman Weeks remain—pace your remaining rolls to reach 80%+ Readiness before time expires.`;
+      } else if (state.position >= 1 && state.position < 5) {
+        const nextStep = state.position + 1;
+        const dist = 6 - state.position;
+        whisperEl.textContent = `You are ${dist} space${dist > 1 ? 's' : ''} from Prototype Finish. Careful Explorer (1–3) maximizes your odds of landing on Step #${nextStep}.`;
+      } else if (state.position === 5) {
+        whisperEl.textContent = 'You are at Step 5! Any roll will cross PROTOTYPE FINISH and generate your Personalized Freshman Action Roadmap.';
+      }
+    }
+
+    function updateDiceOddsPreview() {
+      const carefulEl = document.getElementById('carefulOddsPreview');
+      const fastEl = document.getElementById('fastOddsPreview');
+      const pos = state.position;
+
+      if (pos >= 6) {
+        carefulEl.textContent = 'Simulation complete!';
+        fastEl.textContent = 'Simulation complete!';
+        return;
+      }
+
+      let carefulHits = 0;
+      for (let r = 1; r <= 3; r++) {
+        const target = Math.min(6, pos + r);
+        if (target >= 1 && target <= 5 && !state.collectedCards.includes(target)) carefulHits++;
+      }
+      const carefulPct = Math.round((carefulHits / 3) * 100);
+      carefulEl.textContent = carefulHits > 0
+        ? `${carefulPct}% chance to land on a locked milestone • -2 Wks`
+        : 'Advances safely toward Prototype Finish • -2 Wks';
+
+      let fastHits = 0;
+      for (let r = 1; r <= 6; r++) {
+        const target = Math.min(6, pos + r);
+        if (target >= 1 && target <= 5 && !state.collectedCards.includes(target)) fastHits++;
+      }
+      const fastPct = Math.round((fastHits / 6) * 100);
+      fastEl.textContent = `${fastPct}% milestone hit rate • High skip risk • -1 Wk`;
+    }
+
+    function updateHUD() {
+      const cardsCount = state.collectedCards.length;
+      const provenCount = state.provenDecisions.length;
+
+      document.getElementById('objCardsVal').textContent = `${cardsCount} / 4 min`;
+      document.getElementById('objCardsVal').className = cardsCount >= 4 ? 'text-[#7cc243]' : 'text-amber-300';
+
+      document.getElementById('objDecisionsVal').textContent = `${provenCount} / 4 min`;
+      document.getElementById('objDecisionsVal').className = provenCount >= 4 ? 'text-[#7cc243]' : 'text-amber-300';
+
+      document.getElementById('objReadinessVal').textContent = `${state.readiness}% / 80%`;
+      document.getElementById('objReadinessVal').className = state.readiness >= 80 ? 'text-[#7cc243]' : 'text-amber-300';
+
+      // Tier Rank Evolution
+      const rank = getTierRank(state.readiness);
+      if (rank.key !== state.currentRankKey) {
+        state.currentRankKey = rank.key;
+        sfx.rankUp();
+        triggerFXBurst({ type: 'confetti', count: 55, xRatio: 0.72, yRatio: 0.25 });
+        const banner = document.getElementById('tierCardBanner');
+        banner.classList.remove('rank-bounce');
+        void banner.offsetWidth;
+        banner.classList.add('rank-bounce');
+        showToast(rank.icon, `Rank Up! You evolved into: ${rank.name}!`, true);
+      }
+
+      document.getElementById('headerTierIcon').textContent = rank.icon;
+      document.getElementById('headerTierName').textContent = rank.name;
+      document.getElementById('tierRankEmoji').textContent = rank.icon;
+      document.getElementById('tierRankTitle').textContent = rank.name;
+
+      // Streak & XP
+      const mult = getMultiplier();
+      document.getElementById('streakMultiplierBadge').textContent = `🔥 ${mult.toFixed(2).replace('.00', '.0')}x XP`;
+      document.getElementById('streakSubLabel').textContent = `${state.streak} First-Try Streak`;
+      document.getElementById('xpDisplayBadge').textContent = `⚡ ${state.careerXP} Career XP`;
+
+      // 4-Pillar Gauges
+      document.getElementById('pillar1Val').textContent = `${state.pillars.discovery}%`;
+      document.getElementById('pillar1Bar').style.width = `${state.pillars.discovery}%`;
+      document.getElementById('pillar2Val').textContent = `${state.pillars.network}%`;
+      document.getElementById('pillar2Bar').style.width = `${state.pillars.network}%`;
+      document.getElementById('pillar3Val').textContent = `${state.pillars.market}%`;
+      document.getElementById('pillar3Bar').style.width = `${state.pillars.market}%`;
+      document.getElementById('pillar4Val').textContent = `${state.pillars.academic}%`;
+      document.getElementById('pillar4Bar').style.width = `${state.pillars.academic}%`;
+
+      // Countdown & Readiness
+      const weeksEl = document.getElementById('weeksLeftDisplay');
+      const weeksBar = document.getElementById('weeksProgressBar');
+      const weeksBox = document.getElementById('weeksBox');
+
+      weeksEl.textContent = Number.isInteger(state.weeksLeft) ? state.weeksLeft : state.weeksLeft.toFixed(1);
+      weeksBar.style.width = `${Math.max(0, Math.min(100, (state.weeksLeft / 16) * 100))}%`;
+
+      if (state.weeksLeft <= 5) {
+        weeksEl.className = 'font-display font-black text-2xl text-red-600';
+        weeksBar.className = 'h-full bg-red-500 transition-all duration-500';
+        weeksBox.classList.add('urgent-glow', 'border-red-400');
+      } else {
+        weeksEl.className = 'font-display font-black text-2xl text-[#08473d]';
+        weeksBar.className = 'h-full bg-[#0fa371] transition-all duration-500';
+        weeksBox.classList.remove('urgent-glow', 'border-red-400');
+      }
+
+      document.getElementById('readinessDisplay').textContent = `${state.readiness}%`;
+      document.getElementById('readinessProgressBar').style.width = `${Math.min(100, state.readiness)}%`;
+      document.getElementById('readinessProgressBar').className = state.readiness >= 80
+        ? 'h-full bg-[#0fa371] transition-all duration-500'
+        : 'h-full bg-amber-500 transition-all duration-500';
+
+      document.getElementById('portfolioCountBadge').textContent = `${cardsCount} / 5 Unlocked`;
+
+      // Strictly Locked Foundation Cards List (Steps 1..5)
+      const listEl = document.getElementById('foundationCardsList');
+      listEl.innerHTML = PROTOTYPE_NODES.filter(n => n.type === 'step').map(node => {
+        const isCollected = state.collectedCards.includes(node.id);
+        const isSkipped = state.skippedSteps.includes(node.id);
+        const res = state.stepResults[node.id];
+
+        if (isCollected) {
+          const isFirstTry = res && res.status === 'mastered';
+          return `
+            <div onclick="handleTileInspectById(${node.id})"
+              title="Click to review unlocked Milestone #${node.id}"
+              class="cursor-pointer p-2.5 rounded-xl border-2 border-[#0fa371]/45 bg-[#f4faf2] hover:border-[#08473d] transition flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-6 h-6 rounded-full font-display font-black text-xs flex items-center justify-center shrink-0"
+                      style="background-color: ${node.color}; color: ${node.textColor};">
+                  ${node.id}
+                </span>
+                <div class="min-w-0">
+                  <div class="font-display font-bold text-xs text-slate-800 truncate">${node.title}</div>
+                  <div class="text-[10px] text-[#08473d] font-semibold">Unlocked • Click to review card</div>
+                </div>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${isFirstTry ? 'bg-[#0fa371] text-white' : 'bg-amber-500 text-white'} shrink-0">
+                ${isFirstTry ? 'Mastered ✓' : 'Coached ✓'}
+              </span>
+            </div>
+          `;
+        }
+
+        return `
+          <div id="lockedCardItem-${node.id}" onclick="handleTileInspectById(${node.id})"
+            title="Locked! Land on tile #${node.id} to unlock"
+            class="cursor-not-allowed select-none p-2.5 rounded-xl border border-slate-300 bg-slate-100/95 opacity-90 flex items-center justify-between gap-2 transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-full font-display font-black text-xs flex items-center justify-center shrink-0 bg-slate-300 text-slate-600">
+                🔒
+              </span>
+              <div class="min-w-0">
+                <div class="font-display font-extrabold text-xs text-slate-600 truncate">LOCKED MILESTONE #${node.id}</div>
+                <div class="text-[10px] text-slate-500 font-medium truncate">Land on tile #${node.id} to unlock</div>
+              </div>
+            </div>
+            ${isSkipped
+              ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-200 text-amber-900 shrink-0">Skipped !</span>'
+              : '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-600 shrink-0">Locked</span>'
+            }
+          </div>
+        `;
+      }).join('');
+
+      // Rewind Lifeline Bar
+      const rewindBar = document.getElementById('rewindLifelineBar');
+      if (state.skippedSteps.length > 0 && state.position < 6 && state.weeksLeft >= 2) {
+        const firstSkipped = state.skippedSteps[0];
+        document.getElementById('rewindLifelineText').innerHTML =
+          `You skipped <strong>Step #${firstSkipped} (Locked Milestone)</strong>. Spend <strong>2 Freshman Weeks</strong> to hop back and land on it!`;
+        rewindBar.classList.remove('hidden');
+      } else {
+        rewindBar.classList.add('hidden');
+      }
+
+      updateAdvisorWhisper();
+      updateDiceOddsPreview();
+
+      const finished = state.position >= 6 || state.weeksLeft <= 0;
+      document.getElementById('btnRollCareful').disabled = state.isAnimating || finished;
+      document.getElementById('btnRollDynamic').disabled = state.isAnimating || finished;
+    }
+
+    function setTurnStatus(msg) {
+      document.getElementById('turnStatusText').textContent = msg;
+    }
+
+    /**
+     * ============================================================================
+     * 7. 3D CUBE DICE TUMBLE & PARABOLIC HOP MOVEMENT
+     * ============================================================================
+     */
+    const CUBE_ROTATIONS_3D = {
+      1: 'rotateX(0deg) rotateY(0deg)',
+      2: 'rotateX(0deg) rotateY(-90deg)',
+      3: 'rotateX(0deg) rotateY(180deg)',
+      4: 'rotateX(0deg) rotateY(90deg)',
+      5: 'rotateX(-90deg) rotateY(0deg)',
+      6: 'rotateX(90deg) rotateY(0deg)'
+    };
+
+    async function rollTacticalDie(maxFaces) {
+      if (state.isAnimating || state.position >= 6) return;
+
+      state.isAnimating = true;
+      updateHUD();
+      sfx.roll();
+
+      const cube = document.getElementById('diceCube3D');
+      cube.className = `dice-cube-3d ${maxFaces === 3 ? 'cube-careful' : 'cube-fast'} tumbling`;
+
+      const rolled = Math.floor(Math.random() * maxFaces) + 1;
+      const weeksCost = maxFaces === 3 ? 2 : 1;
+
+      setTurnStatus(maxFaces === 3
+        ? 'Tumbling Careful Explorer 3D Die (1–3) for precision...'
+        : 'Tumbling Fast Track 3D Die (1–6) to sprint ahead...');
+
+      await sleep(660);
+
+      cube.classList.remove('tumbling');
+      cube.style.transform = CUBE_ROTATIONS_3D[rolled];
+
+      const badge = document.getElementById('lastRollBadge');
+      badge.textContent = `Rolled: ${rolled}`;
+      badge.classList.remove('hidden');
+
+      state.weeksLeft = Math.max(0, state.weeksLeft - weeksCost);
+
+      const stepsToMove = Math.min(rolled, 6 - state.position);
+      let skippedAnyThisRoll = false;
+
+      // Parabolic Hop Step-by-Step with Footprint Sparkles
+      for (let s = 0; s < stepsToMove; s++) {
+        if (!state.footprintTrail.includes(state.position)) {
+          state.footprintTrail.push(state.position);
+        }
+
+        state.position += 1;
+        state.isHopping = true;
+
+        if (s < stepsToMove - 1 && state.position >= 1 && state.position <= 5) {
+          if (!state.collectedCards.includes(state.position) && !state.skippedSteps.includes(state.position)) {
+            state.skippedSteps.push(state.position);
+            skippedAnyThisRoll = true;
+          }
+        }
+
+        sfx.hop(s);
+        renderBoard();
+        updateHUD();
+        await sleep(360);
+        state.isHopping = false;
+      }
+
+      renderBoard();
+
+      if (skippedAnyThisRoll) {
+        state.streak = 0;
+        triggerFXBurst({ type: 'warning', xRatio: 0.38, yRatio: 0.45 });
+        updateHUD();
+      }
+
+      const landedNode = PROTOTYPE_NODES[state.position];
+
+      if (landedNode.type === 'finish') {
+        state.isCelebrating = true;
+        renderBoard();
+        sfx.victory();
+        triggerFXBurst({ type: 'confetti', count: 95, xRatio: 0.5, yRatio: 0.4 });
+        await sleep(650);
+        state.isCelebrating = false;
+        state.isAnimating = false;
+        updateHUD();
+        showPrototypeSummary();
+        return;
+      }
+
+      if (state.collectedCards.includes(landedNode.id)) {
+        state.isAnimating = false;
+        updateHUD();
+        setTurnStatus(`Already unlocked Step ${landedNode.id}. Roll again to advance!`);
+        return;
+      }
+
+      // Landed on Locked Step 1..5 -> Unlock & Flip 3D Card
+      openDecisionChallengeModal(landedNode, false);
+    }
+
+    // Rewind Lifeline Handler
+    document.getElementById('btnUseRewind').addEventListener('click', async () => {
+      if (state.isAnimating || state.skippedSteps.length === 0 || state.weeksLeft < 2) return;
+      const targetStepId = state.skippedSteps[0];
+      state.isAnimating = true;
+      state.isHopping = true;
+      state.weeksLeft = Math.max(0, state.weeksLeft - 2);
+      state.position = targetStepId;
+      state.skippedSteps = state.skippedSteps.filter(id => id !== targetStepId);
+
+      sfx.hop(0);
+      renderBoard();
+      updateHUD();
+      setTurnStatus(`Advisor Rewind! Hopped back to Step ${targetStepId}: ${PROTOTYPE_NODES[targetStepId].title}.`);
+      await sleep(380);
+      state.isHopping = false;
+      openDecisionChallengeModal(PROTOTYPE_NODES[targetStepId], false);
+    });
+
+    /**
+     * ============================================================================
+     * 8. LOCKED CARD GUARD + 3D FLIP CARD & SOCRATIC DECISION CHALLENGE
+     * ============================================================================
+     */
+    let toastTimer = null;
+    function showToast(icon, text, isPositive = false) {
+      const toast = document.getElementById('lockToast');
+      const inner = document.getElementById('lockToastInner');
+      document.getElementById('lockToastIcon').textContent = icon;
+      document.getElementById('lockToastText').textContent = text;
+
+      inner.className = isPositive
+        ? 'px-4 py-2.5 rounded-2xl bg-[#08473d] text-white border-2 border-[#7cc243] shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-bold'
+        : 'px-4 py-2.5 rounded-2xl bg-[#042b25] text-white border-2 border-amber-400 shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-bold';
+
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2500);
+    }
+
+    function showLockedFeedback(stepNumber) {
+      sfx.lockBuzz();
+      triggerFXBurst({ type: 'warning', xRatio: 0.4, yRatio: 0.48 });
+      showToast('🔒', `Locked! Roll the dice and land on Step #${stepNumber} to unlock this card.`, false);
+
+      const lockedRow = document.getElementById(`lockedCardItem-${stepNumber}`);
+      if (lockedRow) {
+        lockedRow.classList.remove('shake-lock');
+        void lockedRow.offsetWidth;
+        lockedRow.classList.add('shake-lock');
+      }
+    }
+
+    function handleTileInspect(node) {
+      if (node.type !== 'step') return;
+      if (!state.collectedCards.includes(node.id)) {
+        showLockedFeedback(node.id);
+        return;
+      }
+      openDecisionChallengeModal(node, true);
+    }
+
+    window.handleTileInspectById = function(id) {
+      const node = PROTOTYPE_NODES[id];
+      if (!node || node.type !== 'step') return;
+      if (!state.collectedCards.includes(node.id)) {
+        showLockedFeedback(node.id);
+        return;
+      }
+      openDecisionChallengeModal(node, true);
+    };
+
+    function openDecisionChallengeModal(node, inspectOnly = false) {
+      if (inspectOnly && !state.collectedCards.includes(node.id)) {
+        showLockedFeedback(node.id);
+        return;
+      }
+
+      state.activeNodeId = node.id;
+      state.selectedActionId = null;
+      state.selectedProofId = null;
+      state.currentCardAttempts = 0;
+      state.hintUsedOnCurrentCard = false;
+      state.decisionCompleted = false;
+
+      const modal = document.getElementById('cardChallengeModal');
+      const inner = document.getElementById('flipCardInner');
+      const backFace = document.getElementById('cardBackFace');
+      const frontHeader = document.getElementById('cardFrontHeader');
+      const feedbackBox = document.getElementById('decisionFeedbackBox');
+      const submitBtn = document.getElementById('btnProveAndClaim');
+      const hintBtn = document.getElementById('btnPeerMentorHint');
+      const hintBox = document.getElementById('peerMentorHintBox');
+
+      inner.classList.remove('is-flipped');
+      feedbackBox.classList.add('hidden');
+      hintBox.classList.add('hidden');
+      hintBtn.disabled = false;
+      hintBtn.classList.remove('opacity-50');
+
+      backFace.style.backgroundColor = node.color;
+      document.getElementById('cardBackNumber').textContent = node.id;
+      document.getElementById('cardBackNumber').style.color = node.color === '#d7e8b3' ? '#08473d' : node.color;
+
+      frontHeader.style.backgroundColor = node.color;
+      frontHeader.style.color = node.textColor;
+      document.getElementById('cardFrontPinNum').textContent = node.id;
+      document.getElementById('cardFrontPinNum').style.color = node.color === '#d7e8b3' ? '#08473d' : node.color;
+      document.getElementById('cardFrontTitle').textContent = node.title;
+      document.getElementById('cardStepCounter').textContent = node.id;
+      document.getElementById('cardPillarTag').textContent = node.pillarLabel;
+      document.getElementById('cardFrontOfficialDesc').textContent = node.officialDesc;
+      document.getElementById('scenarioPromptText').textContent = node.scenario;
+
+      const actionsContainer = document.getElementById('scenarioActionsContainer');
+      actionsContainer.innerHTML = node.actions.map(act => `
+        <button type="button" data-action-id="${act.id}"
+          class="action-choice-btn w-full p-2.5 rounded-xl border-2 border-slate-200 hover:border-[#08473d] bg-white text-left text-xs font-semibold text-slate-700 transition flex items-start gap-2.5">
+          <span class="w-4 h-4 rounded-full border-2 border-slate-300 mt-0.5 shrink-0 radio-dot"></span>
+          <span>${act.text}</span>
+        </button>
+      `).join('');
+
+      const proofsContainer = document.getElementById('proofOptionsContainer');
+      proofsContainer.innerHTML = node.proofs.map(pr => `
+        <button type="button" data-proof-id="${pr.id}"
+          class="proof-choice-btn w-full p-2.5 rounded-xl border-2 border-slate-200 hover:border-[#0fa371] bg-white text-left text-xs font-semibold text-slate-700 transition flex items-start gap-2.5">
+          <span class="w-4 h-4 rounded-full border-2 border-slate-300 mt-0.5 shrink-0 proof-dot"></span>
+          <span>${pr.text}</span>
+        </button>
+      `).join('');
+
+      actionsContainer.querySelectorAll('.action-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.decisionCompleted) return;
+          state.selectedActionId = btn.dataset.actionId;
+          actionsContainer.querySelectorAll('.action-choice-btn').forEach(b => {
+            b.classList.remove('border-[#08473d]', 'bg-[#f4faf2]');
+            b.querySelector('.radio-dot').classList.remove('bg-[#08473d]', 'border-[#08473d]');
+          });
+          btn.classList.add('border-[#08473d]', 'bg-[#f4faf2]');
+          btn.querySelector('.radio-dot').classList.add('bg-[#08473d]', 'border-[#08473d]');
+        });
+      });
+
+      proofsContainer.querySelectorAll('.proof-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.decisionCompleted) return;
+          state.selectedProofId = btn.dataset.proofId;
+          proofsContainer.querySelectorAll('.proof-choice-btn').forEach(b => {
+            b.classList.remove('border-[#0fa371]', 'bg-[#f4faf2]');
+            b.querySelector('.proof-dot').classList.remove('bg-[#0fa371]', 'border-[#0fa371]');
+          });
+          btn.classList.add('border-[#0fa371]', 'bg-[#f4faf2]');
+          btn.querySelector('.proof-dot').classList.add('bg-[#0fa371]', 'border-[#0fa371]');
+        });
+      });
+
+      if (inspectOnly && state.collectedCards.includes(node.id)) {
+        state.decisionCompleted = true;
+        hintBtn.classList.add('hidden');
+        feedbackBox.className = 'p-3.5 rounded-2xl bg-[#d7e8b3]/65 border border-[#08473d]/30 text-[#08473d] text-xs font-semibold space-y-1';
+        feedbackBox.innerHTML = `
+          <div><strong>✓ Verified Milestone:</strong> ${node.coachFeedback}</div>
+          <div class="text-[11px] text-[#042b25]"><strong>📌 LAU Career Office Next Step:</strong> ${node.ruleOfThumb}</div>
+        `;
+        feedbackBox.classList.remove('hidden');
+        submitBtn.textContent = 'Close Milestone Card';
+      } else {
+        hintBtn.classList.remove('hidden');
+        submitBtn.textContent = 'Submit & Prove My Decision ⚖️';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      setTimeout(() => {
+        sfx.flip();
+        inner.classList.add('is-flipped');
+      }, 360);
+    }
+
+    document.getElementById('btnPeerMentorHint').addEventListener('click', () => {
+      if (state.hintUsedOnCurrentCard || state.decisionCompleted) return;
+      const node = PROTOTYPE_NODES[state.activeNodeId];
+      if (!node) return;
+
+      state.hintUsedOnCurrentCard = true;
+      state.weeksLeft = Math.max(0, state.weeksLeft - 0.5);
+      updateHUD();
+
+      const hintBtn = document.getElementById('btnPeerMentorHint');
+      hintBtn.disabled = true;
+      hintBtn.classList.add('opacity-50');
+
+      const hintBox = document.getElementById('peerMentorHintBox');
+      hintBox.textContent = node.mentorHint;
+      hintBox.classList.remove('hidden');
+      sfx.flip();
+    });
+
+    document.getElementById('btnProveAndClaim').addEventListener('click', async () => {
+      const modal = document.getElementById('cardChallengeModal');
+      const node = PROTOTYPE_NODES[state.activeNodeId];
+
+      if (state.decisionCompleted) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        const wasPlayingTurn = state.isAnimating;
+        state.isAnimating = false;
+        updateHUD();
+
+        if (wasPlayingTurn) {
+          // Trigger student explorer celebratory jump on board!
+          state.isCelebrating = true;
+          renderBoard();
+          setTimeout(() => {
+            state.isCelebrating = false;
+            renderBoard();
+          }, 950);
+
+          if (state.weeksLeft <= 0) {
+            showPrototypeSummary();
+          } else if (state.position === 3 && !state.twistShown) {
+            triggerCampusTwist();
+          } else {
+            setTurnStatus(`Step ${node.id} unlocked & proven! Roll to advance toward Step ${Math.min(5, state.position + 1)}.`);
+          }
+        }
+        return;
+      }
+
+      if (!state.selectedActionId || !state.selectedProofId) {
+        sfx.lockBuzz();
+        const btn = document.getElementById('btnProveAndClaim');
+        btn.classList.add('shake-lock');
+        setTimeout(() => btn.classList.remove('shake-lock'), 400);
+        const fb = document.getElementById('decisionFeedbackBox');
+        fb.className = 'p-3 rounded-2xl bg-amber-100 border border-amber-400 text-amber-950 text-xs font-bold';
+        fb.textContent = '⚠️ Please select BOTH your Real-Life Action (#1) and your Strategic Rationale (#2) before submitting!';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      state.currentCardAttempts += 1;
+      const chosenAction = node.actions.find(a => a.id === state.selectedActionId);
+      const chosenProof = node.proofs.find(p => p.id === state.selectedProofId);
+      const feedbackBox = document.getElementById('decisionFeedbackBox');
+      const submitBtn = document.getElementById('btnProveAndClaim');
+
+      if (chosenAction.correct && chosenProof.correct) {
+        sfx.success();
+        state.decisionCompleted = true;
+
+        const isFirstTry = state.currentCardAttempts === 1;
+        if (isFirstTry) state.streak += 1;
+        else state.streak = 0;
+
+        const mult = getMultiplier();
+        const baseXP = isFirstTry ? 200 : 120;
+        const earnedXP = Math.round(baseXP * mult);
+        state.careerXP += earnedXP;
+
+        const readinessGain = isFirstTry ? 16 : 12;
+        state.readiness = Math.min(100, state.readiness + readinessGain);
+        state.pillars[node.pillarKey] = Math.min(100, state.pillars[node.pillarKey] + node.pillarGain);
+
+        if (!state.collectedCards.includes(node.id)) state.collectedCards.push(node.id);
+        if (!state.provenDecisions.includes(node.id)) state.provenDecisions.push(node.id);
+
+        state.stepResults[node.id] = {
+          status: isFirstTry ? 'mastered' : 'retried',
+          attempts: state.currentCardAttempts
+        };
+
+        triggerFXBurst({ type: 'confetti', count: isFirstTry ? 55 : 30, xRatio: 0.5, yRatio: 0.45 });
+
+        feedbackBox.className = 'p-3.5 rounded-2xl bg-[#d7e8b3]/85 border-2 border-[#0fa371] text-[#042b25] text-xs sm:text-sm space-y-1.5';
+        feedbackBox.innerHTML = `
+          <div class="font-extrabold text-[#08473d]">
+            🌟 Decision Proven! (+${readinessGain}% Readiness • +${earnedXP} XP at ${mult}x Streak)
+          </div>
+          <div class="font-medium">${node.coachFeedback}</div>
+          <div class="p-2 rounded-xl bg-white/85 border border-[#08473d]/20 text-xs font-semibold text-[#08473d]">
+            📌 <strong>LAU Career Office Rule of Thumb:</strong> ${node.ruleOfThumb}
+          </div>
+        `;
+        feedbackBox.classList.remove('hidden');
+        submitBtn.textContent = 'Collect Foundation Card & Continue ✓';
+
+        renderBoard();
+        updateHUD();
+      } else {
+        sfx.lockBuzz();
+        state.streak = 0;
+        updateHUD();
+        triggerFXBurst({ type: 'warning', xRatio: 0.5, yRatio: 0.5 });
+
+        const btn = document.getElementById('btnProveAndClaim');
+        btn.classList.add('shake-lock');
+        setTimeout(() => btn.classList.remove('shake-lock'), 400);
+
+        let diagnosticHeader = '⚠️ Real-World Consequence Simulated:';
+        let diagnosticBody = chosenAction.consequence;
+
+        if (chosenAction.correct && !chosenProof.correct) {
+          diagnosticHeader = '🔍 Right Action, Weak Strategic Rationale:';
+          diagnosticBody = 'You picked a proactive campus action, but your rationale misunderstands why it builds long-term career value. Re-examine Option #2!';
+        }
+
+        feedbackBox.className = 'p-3.5 rounded-2xl bg-red-50 border-2 border-red-300 text-red-950 text-xs sm:text-sm space-y-1.5';
+        feedbackBox.innerHTML = `
+          <div class="font-extrabold text-red-800">${diagnosticHeader}</div>
+          <div class="font-medium text-red-900">${diagnosticBody}</div>
+          <div class="p-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-bold">
+            🤔 ${node.socraticPrompt}
+          </div>
+        `;
+        feedbackBox.classList.remove('hidden');
+        submitBtn.textContent = 'Rethink & Re-Submit Proof 🔄';
+      }
+    });
+
+    /**
+     * ============================================================================
+     * 9. SUSPENSEFUL CAMPUS TWIST EVENT
+     * ============================================================================
+     */
+    function triggerCampusTwist() {
+      state.twistShown = true;
+      sfx.suspense();
+      const twist = CAMPUS_TWISTS[Math.floor(Math.random() * CAMPUS_TWISTS.length)];
+      const modal = document.getElementById('twistModal');
+      document.getElementById('twistTitle').textContent = twist.title;
+      document.getElementById('twistDesc').textContent = twist.desc;
+
+      const container = document.getElementById('twistChoicesContainer');
+      container.innerHTML = twist.options.map((opt, idx) => `
+        <button type="button" data-idx="${idx}"
+          class="twist-opt-btn w-full p-3.5 rounded-2xl border-2 border-[#08473d]/20 hover:border-[#08473d] bg-[#f7fbf6] hover:bg-[#d7e8b3]/45 text-xs sm:text-sm font-bold text-[#08473d] transition">
+          ${opt.label}
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.twist-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chosen = twist.options[parseInt(btn.dataset.idx, 10)];
+          state.readiness = Math.max(0, Math.min(100, state.readiness + chosen.readinessDelta));
+          state.careerXP += chosen.xpDelta;
+          state.weeksLeft = Math.max(0, state.weeksLeft + chosen.weeksDelta);
+          if (chosen.readinessDelta > 0) {
+            sfx.success();
+            triggerFXBurst({ type: 'confetti', count: 35, xRatio: 0.5, yRatio: 0.4 });
+          } else {
+            sfx.suspense();
+          }
+
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          updateHUD();
+          setTurnStatus(chosen.feedback);
+
+          if (state.weeksLeft <= 0) {
+            showPrototypeSummary();
+          }
+        });
+      });
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    /**
+     * ============================================================================
+     * 10. END-OF-PROTOTYPE SUMMARY & PERSONALIZED FRESHMAN ACTION ROADMAP
+     * ============================================================================
+     */
+    function showPrototypeSummary() {
+      sfx.victory();
+      const cardsCount = state.collectedCards.length;
+      const provenCount = state.provenDecisions.length;
+      const firstTryCount = Object.values(state.stepResults).filter(r => r.status === 'mastered').length;
+      const metCards = cardsCount >= 4;
+      const metProven = provenCount >= 4;
+      const metReadiness = state.readiness >= 80;
+      const allObjectivesMet = metCards && metProven && metReadiness;
+      const finalRank = getTierRank(state.readiness);
+
+      document.getElementById('summaryStatusBadge').textContent = allObjectivesMet
+        ? '🏆 ALL PROTOTYPE OBJECTIVES ACHIEVED!'
+        : '📊 PROTOTYPE EVALUATION COMPLETE';
+
+      document.getElementById('summaryHeadline').textContent = allObjectivesMet
+        ? `Trailblazer Unlocked, ${state.studentName}!`
+        : `${state.studentName}'s Freshman Action Roadmap`;
+
+      document.getElementById('summarySubheadline').textContent = allObjectivesMet
+        ? 'You mastered the First 5 Steps, proved your real-life decisions, and built unstoppable Year 1 momentum!'
+        : 'Review your personalized Green / Amber / Red action checklist below to strengthen your Year 1 foundation.';
+
+      document.getElementById('sumRankVal').textContent = `${finalRank.icon} ${finalRank.name}`;
+      document.getElementById('sumXpSub').textContent = `${state.careerXP} Career XP`;
+
+      document.getElementById('sumCardsVal').textContent = `${cardsCount} / 5`;
+      document.getElementById('sumCardsCheck').textContent = metCards ? 'Objective Met ✓' : 'Goal: 4+ Cards';
+      document.getElementById('sumCardsCheck').className = `text-[10px] font-extrabold mt-0.5 ${metCards ? 'text-[#0fa371]' : 'text-amber-600'}`;
+
+      document.getElementById('sumProvenVal').textContent = `${firstTryCount} / 5`;
+      document.getElementById('sumProvenCheck').textContent = metProven ? 'Verified ✓' : 'Goal: 4+ Proven';
+      document.getElementById('sumProvenCheck').className = `text-[10px] font-extrabold mt-0.5 ${metProven ? 'text-[#0fa371]' : 'text-amber-600'}`;
+
+      document.getElementById('sumReadinessVal').textContent = `${state.readiness}%`;
+      document.getElementById('sumReadinessCheck').textContent = metReadiness ? 'Goal Met (80%+) ✓' : 'Goal: 80%+';
+      document.getElementById('sumReadinessCheck').className = `text-[10px] font-extrabold mt-0.5 ${metReadiness ? 'text-[#0fa371]' : 'text-amber-600'}`;
+
+      const whatIfEl = document.getElementById('whatIfDeltaBox');
+      if (state.skippedSteps.length > 0 && state.weeksLeft >= 2) {
+        whatIfEl.innerHTML = `💡 <strong>What-If Opportunity Delta:</strong> You finished with <strong>${state.weeksLeft} Freshman Weeks</strong> unused while skipping ${state.skippedSteps.length} milestone(s). Spending just 2 weeks with the Early-Start Advisor Rewind could have boosted your Readiness by +16%!`;
+      } else if (allObjectivesMet) {
+        whatIfEl.innerHTML = `🌟 <strong>Early-Start Advantage Proven:</strong> By pacing your semester wisely and proving your decisions early, you reached <strong>${finalRank.name}</strong> status with ${state.weeksLeft} week(s) to spare!`;
+      } else {
+        whatIfEl.innerHTML = `🧭 <strong>Career Office Coaching Insight:</strong> Using the Careful Explorer Die (1–3) helps you land on more early milestones instead of rushing past them toward graduation.`;
+      }
+
+      const breakdownEl = document.getElementById('summaryStepsBreakdown');
+      breakdownEl.innerHTML = PROTOTYPE_NODES.filter(n => n.type === 'step').map(node => {
+        const res = state.stepResults[node.id];
+        if (res && res.status === 'mastered') {
+          return `
+            <div class="p-3 rounded-xl bg-[#f4faf2] border border-[#0fa371]/35 flex items-start justify-between gap-2 text-xs">
+              <div>
+                <strong class="text-[#08473d]">🟢 Step ${node.id}: ${node.title}</strong>
+                <div class="text-slate-700 mt-0.5"><strong>Action Next Step:</strong> ${node.ruleOfThumb}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-[#0fa371] text-white font-extrabold shrink-0">Mastered</span>
+            </div>
+          `;
+        } else if (res && res.status === 'retried') {
+          return `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 flex items-start justify-between gap-2 text-xs">
+              <div>
+                <strong class="text-amber-950">🟡 Step ${node.id}: ${node.title} (Needs Attention)</strong>
+                <div class="text-amber-900 mt-0.5"><strong>Focus Action:</strong> ${node.ruleOfThumb}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-extrabold shrink-0">Retried</span>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="p-3 rounded-xl bg-red-50 border border-red-200 flex items-start justify-between gap-2 text-xs">
+              <div>
+                <strong class="text-red-900">🔴 Locked Step #${node.id}: ${node.title} (Missed Opportunity)</strong>
+                <div class="text-red-800 mt-0.5"><strong>Why It Matters:</strong> ${node.missedInsight}</div>
+                <div class="text-red-950 font-semibold mt-0.5"><strong>Campus Action:</strong> ${node.ruleOfThumb}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-red-500 text-white font-extrabold shrink-0">Missed</span>
+            </div>
+          `;
+        }
+      }).join('');
+
+      const modal = document.getElementById('summaryModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('btnCopyRoadmap').addEventListener('click', () => {
+      const rank = getTierRank(state.readiness);
+      const lines = [
+        `LAU CAREER ROADMAP CHALLENGE — PROTOTYPE ACTION PLAN`,
+        `Student: ${state.studentName} | Rank: ${rank.name} (${state.readiness}% Readiness | ${state.careerXP} XP)`,
+        `--------------------------------------------------------`,
+        ...PROTOTYPE_NODES.filter(n => n.type === 'step').map(node => {
+          const res = state.stepResults[node.id];
+          const status = res ? (res.status === 'mastered' ? '[MASTERED]' : '[NEEDS ATTENTION]') : '[MISSED - DO THIS FIRST]';
+          return `${status} Step ${node.id} (${node.title}): ${node.ruleOfThumb}`;
+        })
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = lines;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+
+      sfx.success();
+      showToast('📋', 'Personalized Freshman Action Plan copied to clipboard!', true);
+    });
+
+    document.getElementById('btnPrintRoadmap').addEventListener('click', () => window.print());
+
+    /**
+     * ============================================================================
+     * 11. INITIALIZATION & CONTROLS
+     * ============================================================================
+     */
+    function resetSimulation() {
+      const nameVal = document.getElementById('inputStudentName').value.trim() || 'LAU Freshman';
+      state.studentName = nameVal;
+      state.position = 0;
+      state.weeksLeft = 16;
+      state.readiness = 20;
+      state.careerXP = 0;
+      state.streak = 0;
+      state.currentRankKey = 'freshman';
+      state.pillars = { discovery: 0, network: 0, market: 0, academic: 0 };
+      state.collectedCards = [];
+      state.provenDecisions = [];
+      state.skippedSteps = [];
+      state.footprintTrail = [];
+      state.stepResults = {};
+      state.isAnimating = false;
+      state.isHopping = false;
+      state.isCelebrating = false;
+      state.activeNodeId = null;
+      state.decisionCompleted = false;
+      state.twistShown = false;
+
+      document.getElementById('introModal').classList.add('hidden');
+      document.getElementById('summaryModal').classList.add('hidden');
+      document.getElementById('summaryModal').classList.remove('flex');
+      document.getElementById('lastRollBadge').classList.add('hidden');
+
+      renderBoard();
+      updateHUD();
+      setTurnStatus(`Welcome, ${state.studentName}! Roll the 3D dice to hop onto your first Foundation Milestone.`);
+    }
+
+    document.getElementById('btnStartPrototype').addEventListener('click', () => {
+      sfx.init();
+      resetSimulation();
+    });
+
+    document.getElementById('btnMissionBrief').addEventListener('click', () => {
+      document.getElementById('introModal').classList.remove('hidden');
+    });
+
+    document.getElementById('btnResetPrototype').addEventListener('click', () => {
+      document.getElementById('introModal').classList.remove('hidden');
+    });
+
+    document.getElementById('btnReplayPrototype').addEventListener('click', () => resetSimulation());
+
+    document.getElementById('btnRollCareful').addEventListener('click', () => rollTacticalDie(3));
+    document.getElementById('btnRollDynamic').addEventListener('click', () => rollTacticalDie(6));
+
+    document.getElementById('btnSoundToggle').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      document.getElementById('iconSoundOn').classList.toggle('hidden', sfx.muted);
+      document.getElementById('iconSoundOff').classList.toggle('hidden', !sfx.muted);
+    });
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    window.onload = function () {
+      initAmbientWorldCanvas();
+      renderBoard();
+      updateHUD();
+    };
+  </script>
+</body>
+</html>
